@@ -1,0 +1,18 @@
+{
+  "trailingSlash": "always",
+  "navigationFallback": {
+    "rewrite": "/404.html",
+    "exclude": ["/_next/*", "/media/*", "/*.svg", "/*.png", "/*.ico"]
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  },
+  "mimeTypes": {
+    ".json": "application/json",
+    ".mp4": "video/mp4",
+    ".svg": "image/svg+xml"
+  }
+}

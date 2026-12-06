@@ -1,0 +1,124 @@
+.card {
+  margin: 1.75rem 0;
+  padding: 1.35rem 1.5rem;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--hairline-dark);
+}
+
+.heading {
+  display: block;
+  font-size: 1rem;
+  color: var(--text-on-dark);
+  margin-bottom: 0.25rem;
+}
+
+.sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted-dark);
+}
+
+.pixelCanvas {
+  width: 240px;
+  height: 68px;
+  image-rendering: pixelated;
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+  background: var(--ink-abyss);
+  padding: 0.3rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-dark);
+}
+
+.stateExplain {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  background: rgba(19, 35, 52, 0.55);
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text-muted-dark);
+}
+
+.inputRow {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.inputLabel {
+  font-size: 0.72rem;
+  color: var(--text-subtle-dark);
+}
+
+.nmeaInput {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: #050b11;
+  color: var(--signal-brass);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+}
+
+.sliceGrid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.65rem;
+}
+
+.sliceCell {
+  padding: 0.7rem 0.8rem;
+  background: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+}
+
+.sliceHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted-dark);
+  margin-bottom: 0.35rem;
+}
+
+.sliceBits {
+  font-size: 0.72rem;
+  color: var(--signal-pelagic);
+  word-break: break-all;
+  margin-bottom: 0.3rem;
+}
+
+.sliceVal {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--signal-daisy);
+}
+
+.invalidBanner {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--signal-vermilion-soft);
+  border: 1px solid var(--signal-vermilion);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text-on-dark);
+}

@@ -1,0 +1,218 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.controlHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.controlTitle {
+  display: block;
+  font-size: 1rem;
+  color: var(--text-on-dark);
+  margin-bottom: 0.2rem;
+}
+
+.controlHint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted-dark);
+}
+
+.pipelineRail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.stageTab {
+  appearance: none;
+  text-align: left;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.9rem;
+  color: var(--text-muted-dark);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.stageTab:hover {
+  border-color: var(--hairline-dark-strong);
+  color: var(--text-on-dark);
+}
+
+.stageTabActive {
+  background-color: var(--ink-well);
+  border-color: var(--signal-vermilion) !important;
+  color: var(--text-on-dark);
+}
+
+.stageIndex {
+  font-size: 0.72rem;
+  color: var(--signal-vermilion);
+}
+
+.stageName {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.stageMod {
+  font-size: 0.68rem;
+  color: var(--text-subtle-dark);
+}
+
+.detailPanel {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  align-items: start;
+}
+
+.narrativeCol,
+.codeCol {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.modulePath {
+  font-size: 0.76rem;
+  color: var(--signal-pelagic);
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.detailHeading {
+  font-size: 1.45rem;
+  color: var(--text-on-dark);
+  margin-bottom: 1rem;
+}
+
+.ioStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.ioBox {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.58rem 0.75rem;
+  background-color: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.ioLabel {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--text-subtle-dark);
+}
+
+.ioArrow {
+  color: var(--signal-brass);
+  font-weight: 700;
+}
+
+.lensCard {
+  padding: 1.1rem 1.2rem;
+  background-color: rgba(19, 35, 52, 0.55);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: var(--radius-sm);
+}
+
+.lensBadge {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--signal-brass);
+  margin-bottom: 0.45rem;
+}
+
+.lensCard p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-on-dark);
+}
+
+.mathBench {
+  margin-top: 1.1rem;
+  padding: 0.9rem 1rem;
+  background-color: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+}
+
+.benchTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  margin-bottom: 0.45rem;
+}
+
+.latSlider {
+  width: 100%;
+  accent-color: var(--signal-brass);
+  cursor: pointer;
+}
+
+.benchReadout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--text-muted-dark);
+}
+
+.codeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.73rem;
+  color: var(--text-muted-dark);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+  .pipelineRail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .pipelineRail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

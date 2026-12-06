@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pelorus by Cyclebyte
 
-## Getting Started
+**Sighting the invisible sea.**
 
-First, run the development server:
+An interactive software engineering monograph and synthetic browser laboratory reviving `ba5eem/logreader` (2018–2019)—Baseem Missaghi’s first major programming project, originally built in Honolulu, Hawaiʻi as the spatial telemetry server for **AISHUD** (*Automatic Identification System Heads-Up Display*).
+
+---
+
+## Exhibition Overview
+
+- **Home (`/`)** — Interactive Three.js 3D VHF-to-AR harbor projection, bridge-wing split-attention experiment, and monograph index.
+- **The Story (`/story/`)** — Verified historical narrative from Day 1 (`b917d1b`, April 16, 2018) through coastal field trials at Sand Island and Lanaʻi, with explicit open prompts where personal memories live outside Git.
+- **Interactive Demo (`/demo/`)** — Browser simulation executing a faithful TypeScript port of the original 2018 `lib.js` Spherical Mercator, Haversine, compass, and 14-shard MMSI lookup engine over 100% synthetic ITU-R M.1371 `!AIVDM` & NMEA `$GPRMC` streams.
+- **Architecture (`/architecture/`)** — Six-stage interactive pipeline explorer with Recruiter, Developer, and Senior Engineer depth lenses, live Mercator latitude distortion calculator, and the complete Technical Dossier.
+- **Engineering (`/engineering/`)** — Four deep technical case studies, pre-rendered Manim mathematical animations, PixelFX-inspired `dAISy` dual-channel LED diagnostic simulator, and candid 2018-vs-today code comparisons.
+- **Development History (`/history/`)** — Interactive 425-commit cadence explorer across `master`, `rpi`, and `workshop`, plus the multi-year Cyclebyte lineage (*Conspectus*, *Spectavi*).
+- **About (`/about/`) & Hire (`/hire/`)** — Baseem Missaghi’s engineering trajectory, transparent authorship attribution, and recruiter/hiring manager dossier.
+- **Privacy (`/privacy/`)** — Zero cookies, zero analytics, zero tracking, and archival sanitization policy.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev     # Start local Next.js development server
+npm test        # Run 2018 math parity, !AIVDM codec, and security leak tests
+npm run build   # Export static HTML/CSS/JS site to ./out
+npm run lint    # Run ESLint checks
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Azure Static Web Apps deployment instructions.

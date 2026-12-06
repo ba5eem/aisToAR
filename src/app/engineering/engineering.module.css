@@ -1,0 +1,98 @@
+.dualCaseGrid {
+  margin-top: 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.evolutionIntro {
+  margin-bottom: 2.5rem;
+}
+
+.comparisonStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.compCard {
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.compHeader h3 {
+  color: var(--text-on-dark);
+  margin-bottom: 0.55rem;
+}
+
+.whyNote {
+  font-size: 0.92rem;
+  color: var(--text-on-dark) !important;
+  background: rgba(201, 154, 73, 0.1);
+  border: 1px solid rgba(201, 154, 73, 0.3);
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+}
+
+.codeDiffGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.diffLabelOld {
+  font-size: 0.72rem;
+  color: var(--signal-vermilion);
+  margin-bottom: 0.45rem;
+}
+
+.diffLabelNew {
+  font-size: 0.72rem;
+  color: var(--signal-daisy);
+  margin-bottom: 0.45rem;
+}
+
+.modernNote {
+  margin-top: 0.7rem;
+  margin-bottom: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted-dark);
+}
+
+.modernBlueprint {
+  margin-top: 3rem;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.modernBlueprint h3 {
+  color: var(--text-on-dark);
+  margin-bottom: 0.75rem;
+}
+
+.blueprintList {
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--text-muted-dark);
+  max-width: 74ch;
+}
+
+.blueprintList strong {
+  color: var(--text-on-dark);
+}
+
+.dualCaseGrid > *,
+.codeDiffGrid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  .dualCaseGrid,
+  .codeDiffGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

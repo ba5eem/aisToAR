@@ -1,0 +1,137 @@
+.stageWrap {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 48vw, 500px);
+  background: radial-gradient(circle at 50% 62%, #0e1e2f 0%, #070f17 75%);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-instrument);
+  overflow: hidden;
+}
+
+.viewport,
+.fallbackCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.overlayLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.arTag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.3rem 0.55rem;
+  background-color: rgba(8, 16, 24, 0.88);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: 3px;
+  color: var(--text-on-dark);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.arTag:hover,
+.arTagActive {
+  background-color: rgba(19, 35, 52, 0.96);
+  transform: translate(-50%, -105%) scale(1.04);
+  z-index: 5;
+}
+
+.arTagName {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.arTagMeta {
+  font-size: 0.66rem;
+  color: var(--text-muted-dark);
+}
+
+.hudBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
+  background: rgba(6, 12, 19, 0.92);
+  border-top: 1px solid var(--hairline-dark);
+}
+
+.selectedReadout {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.statusLed {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.readoutTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-on-dark);
+}
+
+.readoutCoords {
+  font-size: 0.73rem;
+  color: var(--text-muted-dark);
+}
+
+.sliderGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sliderLabel {
+  font-size: 0.72rem;
+  color: var(--text-muted-dark);
+  white-space: nowrap;
+}
+
+.rangeInput {
+  width: 130px;
+  accent-color: var(--signal-vermilion);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .stageWrap {
+    height: 390px;
+  }
+
+  .arTag {
+    padding: 0.22rem 0.42rem;
+  }
+
+  .arTagName {
+    font-size: 0.62rem;
+  }
+
+  .hudBar {
+    padding: 0.6rem 0.75rem;
+  }
+}

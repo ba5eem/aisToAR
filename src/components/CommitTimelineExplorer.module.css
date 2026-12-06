@@ -1,0 +1,226 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.histogramCard {
+  padding: 1.4rem 1.5rem;
+}
+
+.histoHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.histoTitle {
+  display: block;
+  font-size: 1rem;
+  color: var(--text-on-dark);
+  margin-bottom: 0.25rem;
+}
+
+.histoSub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted-dark);
+}
+
+.barsGrid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.barCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+}
+
+.barCount {
+  font-size: 0.74rem;
+  color: var(--text-on-dark);
+}
+
+.barTrack {
+  width: 100%;
+  max-width: 44px;
+  height: 120px;
+  background-color: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: 3px;
+  display: flex;
+  align-items: flex-end;
+  padding: 2px;
+}
+
+.barFill {
+  width: 100%;
+  border-radius: 2px;
+}
+
+.barMonth {
+  font-size: 0.72rem;
+  color: var(--text-muted-dark);
+}
+
+.barPhase {
+  font-size: 0.66rem;
+  color: var(--text-subtle-dark);
+  line-height: 1.25;
+  min-height: 2.6em;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.milestoneSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.milestoneSplit > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.commitBtn {
+  appearance: none;
+  text-align: left;
+  background-color: var(--ink-panel);
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  color: var(--text-muted-dark);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.commitBtn:hover {
+  border-color: var(--hairline-dark-strong);
+  color: var(--text-on-dark);
+}
+
+.commitBtnActive {
+  background-color: var(--ink-well);
+  border-color: var(--signal-vermilion) !important;
+  color: var(--text-on-dark);
+}
+
+.commitMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.74rem;
+  margin-bottom: 0.3rem;
+}
+
+.branchTag {
+  padding: 0.1rem 0.4rem;
+  background: #060c13;
+  border-radius: 3px;
+  font-size: 0.68rem;
+  color: var(--signal-pelagic);
+}
+
+.commitTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.commitInspector {
+  padding: clamp(1.35rem, 3vw, 2.2rem);
+}
+
+.inspectorTop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-muted-dark);
+  margin-bottom: 0.75rem;
+}
+
+.inspectorHeading {
+  font-size: 1.4rem;
+  color: var(--text-on-dark);
+  margin-bottom: 0.85rem;
+}
+
+.inspectorBody {
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--text-muted-dark);
+}
+
+.filesBlock {
+  margin: 1.25rem 0;
+}
+
+.filesLabel {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-subtle-dark);
+  margin-bottom: 0.45rem;
+}
+
+.fileChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fileChip {
+  padding: 0.25rem 0.55rem;
+  background: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  color: var(--signal-brass);
+}
+
+.lessonBox {
+  padding: 1rem 1.15rem;
+  background: rgba(19, 35, 52, 0.6);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: var(--radius-sm);
+}
+
+.lessonBox strong {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--signal-daisy);
+  margin-bottom: 0.35rem;
+}
+
+.lessonBox p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-on-dark);
+}
+
+@media (max-width: 920px) {
+  .barsGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: 1.25rem;
+  }
+
+  .milestoneSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

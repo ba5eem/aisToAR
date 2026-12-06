@@ -1,0 +1,55 @@
+.figure {
+  margin: 1.75rem 0;
+}
+
+.headerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1.1rem;
+  background-color: #060c13;
+  border-bottom: 1px solid var(--hairline-dark);
+}
+
+.title {
+  font-size: 0.78rem;
+  color: var(--text-muted-dark);
+}
+
+.controls {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ctrlBtn {
+  appearance: none;
+  background: var(--ink-well);
+  border: 1px solid var(--hairline-dark-strong);
+  color: var(--text-on-dark);
+  font-size: 0.74rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ctrlBtn:hover {
+  border-color: var(--signal-brass);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background-color: #081018;
+}
+
+.caption {
+  padding: 0.85rem 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-muted-dark);
+  background-color: var(--ink-panel);
+  border-top: 1px solid var(--hairline-dark);
+}
