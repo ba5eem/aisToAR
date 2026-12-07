@@ -1,57 +1,42 @@
 import React from 'react';
 import Link from 'next/link';
-import { HeroPelorusScene } from '@/components/HeroPelorusScene';
+import { LiveAisHudDemo } from '@/components/LiveAisHudDemo';
 import { HorizonCorrelationProblem } from '@/components/HorizonCorrelationProblem';
+import { HeroPelorusScene } from '@/components/HeroPelorusScene';
 import { ManimFigure } from '@/components/ManimFigure';
 import styles from './page.module.css';
 
-const EXHIBITION_CHAPTERS = [
+const EXPLORATION_CHAPTERS = [
   {
-    num: 'I',
-    href: '/story/',
-    title: 'The Origin Story',
-    summary:
-      'How a 24-line harbor text parser begun in Honolulu on April 16, 2018 grew into a portable VHF-to-AR field prototype—and launched an engineering career.',
-    artifact: 'b917d1b → 5079979',
-  },
-  {
-    num: 'II',
+    num: '01',
     href: '/architecture/',
-    title: 'Inside the Machine & Technical Dossier',
+    title: 'Architecture & Technical Dossier',
     summary:
-      'Six-stage interactive system pipeline with Recruiter, Developer, and Senior Engineer lenses, Spherical Mercator proofs, and a complete architectural dossier.',
+      'Step through my 6-stage RF-to-AR pipeline with Recruiter, Developer, and Senior Engineer lenses, live Mercator latitude distortion math, and my full 2018 tech stack.',
     artifact: 'AIS_Decoder.js · lib.js',
   },
   {
-    num: 'III',
+    num: '02',
     href: '/engineering/',
-    title: 'Engineering Challenges & Evolution',
+    title: 'Engineering Challenges & How I Evolved',
     summary:
-      'Four deep case studies—168-bit !AIVDM unpacking, 64,119-record country sharding on a 1 GHz Pi Zero W, outdoor AR scaling, and honest 2018-vs-today code critiques.',
+      'Four technical deep-dives—168-bit !AIVDM unpacking, sharding 64,119 ships for a 1 GHz Raspberry Pi Zero W, outdoor AR perspective scaling, and honest 2018-vs-today code diffs.',
     artifact: 'data/index.js · test.js',
   },
   {
-    num: 'IV',
-    href: '/demo/',
-    title: 'Interactive AIS-AR Laboratory',
-    summary:
-      'Live browser simulation executing a faithful TypeScript port of the original 2018 coordinate and Haversine engine against synthetic Honolulu Harbor !AIVDM traffic.',
-    artifact: 'Synthetic ITU-R M.1371',
-  },
-  {
-    num: 'V',
+    num: '03',
     href: '/history/',
-    title: '425-Commit Historical Record',
+    title: '425-Commit History & Lineage',
     summary:
-      'Month-by-month commit cadence, branch forensics across master, rpi, and workshop, and the multi-year lineage leading to Cyclebyte’s Conspectus and Spectavi.',
-    artifact: '3 Branches · 10 Months',
+      'Interactive commit cadence across master, rpi, and workshop (Apr 2018 – Jan 2019), and how this first project led to my current Cyclebyte platforms (Conspectus & Spectavi).',
+    artifact: '3 Branches · 425 Commits',
   },
   {
-    num: 'VI',
+    num: '04',
     href: '/about/',
-    title: 'The Engineer Behind the Instrument',
+    title: 'About Me & Hire Me',
     summary:
-      'Baseem Missaghi’s trajectory from clinical data systems and Apple Retail leadership to embedded maritime AR, DevOps, and Cyclebyte—plus hiring details.',
+      'My path from Apple Retail leadership and clinical systems into embedded maritime AR, DevOps, cloud infrastructure, and Cyclebyte—plus how to reach me directly.',
     artifact: 'Cyclebyte · @ba5eem',
   },
 ];
@@ -59,46 +44,51 @@ const EXHIBITION_CHAPTERS = [
 export default function HomePage() {
   return (
     <>
-      {/* 01 — THE OPENING EXPERIENCE */}
+      {/* ABOVE THE FOLD: 5-SECOND HOOK + LIVE INTERACTIVE AIS-TO-AR SIMULATOR */}
       <section className={`surface-dark ${styles.heroSection}`}>
         <div className="container">
-          <div className={styles.heroGrid}>
-            <div className={styles.heroCopy}>
-              <h1>Sighting the invisible sea.</h1>
+          <div className={styles.heroHeader}>
+            <div className={styles.heroTitleBlock}>
+              <h1>AIS-to-AR: Live ship radio to Augmented Reality.</h1>
               <p className={styles.heroLead}>
-                Every few seconds, ships across a harbor broadcast binary position packets over
-                162&nbsp;MHz marine radio. Yet to a lookout standing watch on deck, the horizon
-                remains an unlabeled wall of steel and haze.
+                My first major software project (originally <code className="mono">logreader</code>,
+                2018–2019). I wired a 162&nbsp;MHz USB VHF radio receiver to a Raspberry Pi, decoded
+                live ship transponders, and projected each vessel&rsquo;s name, range, and heading
+                onto an iPhone AR camera.
               </p>
-              <p className={styles.heroSub}>
-                Originally engineered in 2018–2019 as <code className="mono">logreader</code>—Baseem
-                Missaghi&rsquo;s first major software project—<strong>Pelorus</strong> fused live
-                VHF transponder streams, Spherical Mercator geometry, and mobile Augmented Reality
-                so watchstanders could read the horizon directly.
-              </p>
+            </div>
 
+            <div className={styles.heroQuickActions}>
+              <div className={styles.flowPills} aria-label="Three-step data pipeline">
+                <span className="mono">1. 162 MHz !AIVDM</span>
+                <span className={styles.flowArrow} aria-hidden="true">→</span>
+                <span className="mono">2. Mercator (x, -z)</span>
+                <span className={styles.flowArrow} aria-hidden="true">→</span>
+                <span className="mono">3. iPhone AR HUD</span>
+              </div>
               <div className="btn-row">
-                <Link href="/demo/" id="hero-cta-launch-demo" className="btn-primary">
-                  Launch Interactive Simulation →
+                <Link href="/architecture/" id="hero-cta-architecture" className="btn-secondary">
+                  How It Works →
                 </Link>
-                <Link href="/story/" id="hero-cta-read-story" className="btn-secondary">
-                  Read the Origin Story
+                <Link href="/hire/" id="hero-cta-hire" className="btn-primary">
+                  Hire Me
                 </Link>
               </div>
             </div>
+          </div>
 
-            <div className={styles.heroStage}>
-              <HeroPelorusScene />
-            </div>
+          {/* LIVE INTERACTIVE SIMULATOR IMMEDIATELY ABOVE THE FOLD */}
+          <div id="live-simulator" className={styles.simulatorMount}>
+            <LiveAisHudDemo />
           </div>
 
           <dl className="meta-datum-strip">
             <div>
-              <dt>Archival Repository</dt>
+              <dt>Original Repository</dt>
               <dd>ba5eem/logreader (master · rpi · workshop)</dd>
             </div>
             <div>
-              <dt>Historical Window</dt>
+              <dt>Development Window</dt>
               <dd>Apr 16, 2018 – Jan 12, 2019 (425 commits)</dd>
             </div>
             <div>
@@ -106,32 +96,31 @@ export default function HomePage() {
               <dd>64,119 MMSIs across 14 ITU country shards</dd>
             </div>
             <div>
-              <dt>Edge Hardware</dt>
+              <dt>Field Hardware</dt>
               <dd>dAISy Dual-Channel VHF + Raspberry Pi Zero W</dd>
             </div>
           </dl>
         </div>
       </section>
 
-      {/* 03 — THE PROBLEM */}
+      {/* THE PROBLEM I BUILT THIS TO SOLVE */}
       <section className="surface-vellum section-pad">
         <div className="container">
           <div className="editorial-split">
             <div>
-              <h2>Why a lookout on the bridge wing still had to guess.</h2>
+              <h2>Why I built it: bridging the lookout&rsquo;s gap.</h2>
             </div>
             <div>
               <p>
-                Commercial and naval vessels carry <strong>Automatic Identification System (AIS)</strong>{' '}
-                transponders that broadcast GPS coordinates, speed, and heading over VHF radio. On a
-                2D chartplotter inside a darkened navigation room, every contact is neatly plotted.
+                Ships continuously broadcast their GPS coordinates, speed, and heading over VHF
+                marine radio using the <strong>Automatic Identification System (AIS)</strong>. Inside
+                a navigation room, every vessel appears on a 2D chartplotter.
               </p>
               <p>
-                Walk outside onto the bridge wing in heavy harbor traffic, however, and that clarity
-                vanishes. Five white hulls sit within three degrees of each other against ocean
-                glare. Translating a scrolling latitude/longitude table into{' '}
-                <em>&ldquo;which hull right in front of us is making 12 knots toward the channel?&rdquo;</em>{' '}
-                demanded constant mental trigonometry over voice circuits.
+                Out on a bridge wing or harbor pier, five white hulls sit within three degrees of
+                each other against ocean glare. Translating a scrolling latitude/longitude table into{' '}
+                <em>&ldquo;which hull in front of me is making 12 knots toward the channel?&rdquo;</em>{' '}
+                meant constant mental guesswork. Try the toggle below to feel the difference:
               </p>
             </div>
           </div>
@@ -142,26 +131,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* GEOMETRIC THESIS PREVIEW */}
+      {/* 3D HARBOR SIGHTLINE + MANIM MATHEMATICAL PROOF */}
       <section className="surface-dark section-pad">
         <div className="container">
           <div className="editorial-split">
             <div>
-              <h2>Turning radio bytes into meter-space sightlines.</h2>
+              <h2>Turning curved earth coordinates into 3D AR meters.</h2>
               <p>
-                What began on Day&nbsp;1 as a Node.js script parsing malformed harbor text dumps
-                evolved within six weeks into a real-time spatial middleware server. A USB{' '}
-                <code className="mono">dAISy</code> VHF receiver fed raw 6-bit{' '}
-                <code className="mono">!AIVDM</code> frames into a pocket Raspberry Pi Zero W,
-                unrolling curved WGS84 coordinates onto a local tangent plane aligned with an
-                iPhone&rsquo;s Augmented Reality camera.
+                To place floating labels onto real ships kilometers away, I projected both the
+                vessel and the observer&rsquo;s GPS coordinates through Spherical Mercator meters (
+                <code className="mono">_latLongToMerc</code>), subtracted the observer origin, and
+                negated North into <code className="mono">-Z</code> to match ARKit / ViroReact&rsquo;s
+                right-handed camera space.
+              </p>
+              <p>
+                Drag the <strong>Signal Fusion</strong> slider on the 3D scene below to scrub
+                between raw water-plane radio pulses and locked 3D AR beacons, or click any vessel
+                marker to inspect its projected meters.
               </p>
               <div className="btn-row" style={{ marginTop: '1.5rem' }}>
                 <Link href="/architecture/" id="home-cta-architecture" className="btn-primary">
                   Explore Inside the Machine →
                 </Link>
                 <Link href="/engineering/" id="home-cta-engineering" className="btn-secondary">
-                  Read the 4 Case Studies
+                  Read My 4 Case Studies
                 </Link>
               </div>
             </div>
@@ -176,28 +169,31 @@ export default function HomePage() {
               />
             </div>
           </div>
+
+          <div style={{ marginTop: '2.5rem' }}>
+            <HeroPelorusScene />
+          </div>
         </div>
       </section>
 
-      {/* EXHIBITION CHAPTER SCHEDULE */}
+      {/* DEEPER ENGINEERING CHAPTERS */}
       <section className="surface-vellum section-pad">
         <div className="container">
           <div className={styles.scheduleIntro}>
-            <h2>Explore the engineering monograph.</h2>
+            <h2>Go deeper into the code and engineering decisions.</h2>
             <p>
-              This website is not advertising a commercial log-processing SaaS. It is an archival
-              investigation of how a self-driven engineer tackled RF hardware, binary protocols,
-              offline data sharding, and spatial math during his first major software project—and
-              how those lessons matured over the years that followed.
+              This isn&rsquo;t a product pitch—it&rsquo;s a transparent engineering exhibition of my
+              first major codebase, including the real hardware constraints I hit, the early bugs I
+              still keep visible, and how I architect telemetry systems today.
             </p>
           </div>
 
           <div className={styles.chapterLedger}>
-            {EXHIBITION_CHAPTERS.map((ch) => (
+            {EXPLORATION_CHAPTERS.map((ch) => (
               <Link
                 key={ch.href}
                 href={ch.href}
-                id={`home-chapter-${ch.num.toLowerCase()}`}
+                id={`home-chapter-${ch.num}`}
                 className={styles.chapterRow}
               >
                 <span className={`mono ${styles.chapterNum}`}>{ch.num}</span>

@@ -2,9 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Hire Baseem Missaghi — Principal-Minded Systems, Cloud & Full-Stack Engineer',
+  title: 'Hire Me — Systems, Cloud & Full-Stack Software Engineer',
   description:
-    'Recruiter and engineering manager dossier for Baseem Missaghi: verified systems ownership, DevOps/Cloud architecture, real-time telemetry, and contact pathways.',
+    'Looking for an engineer who ships across hardware telemetry, cloud infrastructure, DevOps, and full-stack product? Here is what my work proves and how to reach me.',
 };
 
 export default function HirePage() {
@@ -12,11 +12,11 @@ export default function HirePage() {
     <>
       <header className="monograph-header">
         <div className="container">
-          <h1>An engineer who ships across hardware, cloud, and product.</h1>
+          <h1>I ship across hardware, cloud, and product.</h1>
           <p className="lead">
-            If your team needs an engineer who can own an ambiguous technical problem from raw wire
-            protocols and infrastructure automation up to crisp, human-centered interfaces—let&rsquo;s
-            talk.
+            If your team needs an engineer who can take an ambiguous technical problem from raw wire
+            protocols and infrastructure automation all the way to a crisp, reliable user
+            interface—let&rsquo;s talk.
           </p>
         </div>
       </header>
@@ -25,12 +25,12 @@ export default function HirePage() {
         <div className="container">
           <div className="editorial-split">
             <div>
-              <h2>What this archive proves to an engineering leader.</h2>
+              <h2>What my code proves.</h2>
               <p>
-                Anyone can generate boilerplate today. What cannot be faked is years of wrestling
-                with physical constraints, debugging asynchronous systems in the field, reflecting
-                honestly on earlier architectural trade-offs, and continuing to ship increasingly
-                ambitious infrastructure.
+                Anyone can generate boilerplate today. What you can&rsquo;t fake is years of
+                wrestling with real hardware constraints, debugging asynchronous systems in the
+                field, critiquing my own past trade-offs honestly, and shipping increasingly
+                capable infrastructure.
               </p>
             </div>
 
@@ -39,14 +39,14 @@ export default function HirePage() {
                 <table className="spec-table">
                   <thead>
                     <tr>
-                      <th>Engineering Dimension</th>
-                      <th>Verified Evidence Across Baseem’s Work</th>
+                      <th>Engineering Area</th>
+                      <th>Verified Evidence in My Projects</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td><strong>Systems &amp; Edge Telemetry</strong></td>
-                      <td>Built real-time VHF AIS &amp; NMEA serial ingestion (<code className="mono">logreader</code>), headless Linux Pi AP nodes, and multi-protocol REST/WebSocket/MQTT/LoRaWAN ingestion (<code className="mono">Conspectus</code>).</td>
+                      <td>Built real-time VHF AIS &amp; NMEA serial ingestion (<code className="mono">AIS-to-AR</code>), headless Linux Pi AP nodes, and multi-protocol REST/WebSocket/MQTT/LoRaWAN ingestion (<code className="mono">Conspectus</code>).</td>
                     </tr>
                     <tr>
                       <td><strong>Cloud, DevOps &amp; Isolation</strong></td>
@@ -54,11 +54,11 @@ export default function HirePage() {
                     </tr>
                     <tr>
                       <td><strong>Spatial &amp; Full-Stack Product</strong></td>
-                      <td>TypeScript, Node.js, Fastify/Express, React, MapLibre 3D, PostGIS, Spherical Mercator/ENU math, and ARKit/ViroReact spatial computing (<code className="mono">Spectavi</code>, <code className="mono">AISHUD</code>).</td>
+                      <td>TypeScript, Node.js, Fastify/Express, React, MapLibre 3D, PostGIS, Spherical Mercator/ENU math, and ARKit/ViroReact spatial computing (<code className="mono">Spectavi</code>, <code className="mono">AIS-to-AR</code>).</td>
                     </tr>
                     <tr>
                       <td><strong>Communication &amp; Leadership</strong></td>
-                      <td>Former JavaScript Instructor (DevLeague), Apple Retail leadership &amp; curriculum lead, and co-author of formal 22-page research reports and live stakeholder briefings.</td>
+                      <td>Former JavaScript Instructor (DevLeague), Apple Retail leadership &amp; curriculum lead, and co-author of formal technical reports and live stakeholder briefings.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -75,20 +75,19 @@ export default function HirePage() {
               borderRadius: 'var(--radius-md)',
             }}
           >
-            <h2 style={{ color: 'var(--text-on-dark)' }}>Connect with Baseem Missaghi</h2>
+            <h2 style={{ color: 'var(--text-on-dark)' }}>Get in touch</h2>
             <p style={{ color: 'var(--text-muted-dark)', maxWidth: '64ch' }}>
-              Available for senior/staff full-stack, platform/DevOps, cloud infrastructure, and
-              spatial/IoT systems engineering conversations through <strong>Cyclebyte</strong> and
-              GitHub. Zero tracking forms—reach out directly:
+              I&rsquo;m open to senior/staff full-stack, platform/DevOps, cloud infrastructure, and
+              spatial/IoT systems engineering roles. No tracking forms—reach out directly:
             </p>
 
             <div className="btn-row" style={{ marginTop: '1.75rem' }}>
               <a
-                href="mailto:baseem@gmail.com?subject=Engineering%20Opportunity%20%E2%80%94%20Pelorus%20Portfolio"
+                href="mailto:baseem@gmail.com?subject=Engineering%20Opportunity%20%E2%80%94%20AIS-to-AR%20Portfolio"
                 id="hire-cta-email"
                 className="btn-primary"
               >
-                Email Baseem Directly →
+                Email Me Directly →
               </a>
               <a
                 href="https://github.com/ba5eem"

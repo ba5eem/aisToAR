@@ -7,11 +7,11 @@ import { PelorusLogo } from './PelorusLogo';
 import styles from './SiteHeader.module.css';
 
 const PRIMARY_LINKS = [
-  { href: '/story/', label: 'The Story' },
+  { href: '/', label: 'Simulator' },
   { href: '/architecture/', label: 'Architecture' },
   { href: '/engineering/', label: 'Engineering' },
   { href: '/history/', label: 'History' },
-  { href: '/about/', label: 'Engineer' },
+  { href: '/about/', label: 'About Me' },
 ];
 
 export function SiteHeader() {
@@ -20,6 +20,7 @@ export function SiteHeader() {
 
   const isActive = (href: string) => {
     const cleanPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+    if (href === '/') return cleanPath === '/' || cleanPath === '/demo/';
     return cleanPath === href;
   };
 
@@ -30,7 +31,7 @@ export function SiteHeader() {
           href="/"
           id="nav-brand-home"
           className={styles.brandLink}
-          aria-label="Pelorus by Cyclebyte — Home"
+          aria-label="AIS-to-AR by Cyclebyte — Home"
           onClick={() => setMenuOpen(false)}
         >
           <PelorusLogo size={28} />
@@ -50,16 +51,8 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.actions}>
-          <Link
-            href="/hire/"
-            id="nav-link-hire"
-            className={`${styles.hireLink} ${isActive('/hire/') ? styles.active : ''}`}
-          >
-            Hire Baseem
-          </Link>
-          <Link href="/demo/" id="nav-cta-demo" className={styles.demoBtn}>
-            <span className={styles.daisyDot} aria-hidden="true" />
-            Live Demo
+          <Link href="/hire/" id="nav-cta-hire" className={styles.hireCta}>
+            Hire Me →
           </Link>
 
           <button
@@ -90,11 +83,6 @@ export function SiteHeader() {
         >
           <div className="container">
             <ul className={styles.mobileList}>
-              <li>
-                <Link href="/" id="mobile-nav-home" onClick={() => setMenuOpen(false)}>
-                  Home — Exhibition Entrance
-                </Link>
-              </li>
               {PRIMARY_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -107,18 +95,13 @@ export function SiteHeader() {
                 </li>
               ))}
               <li>
-                <Link href="/demo/" id="mobile-nav-demo" onClick={() => setMenuOpen(false)}>
-                  Interactive Demo (Synthetic AIS)
-                </Link>
-              </li>
-              <li>
                 <Link href="/hire/" id="mobile-nav-hire" onClick={() => setMenuOpen(false)}>
-                  Hire Baseem Missaghi
+                  Hire Me
                 </Link>
               </li>
               <li>
                 <Link href="/privacy/" id="mobile-nav-privacy" onClick={() => setMenuOpen(false)}>
-                  Privacy &amp; Zero-Telemetry Policy
+                  Privacy &amp; Zero-Tracking Policy
                 </Link>
               </li>
             </ul>

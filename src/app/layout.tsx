@@ -34,23 +34,23 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Pelorus by Cyclebyte — From Logreader to Maritime AR Sightline',
-    template: '%s · Pelorus by Cyclebyte',
+    default: 'AIS-to-AR by Cyclebyte — Live Ship Radio to Augmented Reality',
+    template: '%s · AIS-to-AR by Cyclebyte',
   },
   description:
-    'An interactive software engineering exhibition exploring Baseem Missaghi’s first major codebase (logreader / AISHUD, 2018–2019): fusing VHF marine AIS radio, Spherical Mercator geometry, and mobile Augmented Reality.',
+    'My first major engineering project (originally logreader, 2018–2019): decoding live 162 MHz VHF marine AIS ship transponders on a Raspberry Pi and projecting vessels into mobile Augmented Reality.',
   openGraph: {
-    title: 'Pelorus by Cyclebyte — Engineering Exhibition of Logreader (2018–2019)',
+    title: 'AIS-to-AR by Cyclebyte — Interactive Maritime Telemetry & AR Simulator',
     description:
-      'How a 24-line harbor text parser evolved over 425 commits into a real-time VHF radio, Raspberry Pi Zero W, and mobile Augmented Reality sighting instrument.',
+      'Try the live browser simulator of my 2018–2019 VHF ship radio to Augmented Reality system, explore the 6-stage architecture, and inspect 425 commits of engineering evolution.',
     type: 'website',
-    siteName: 'Pelorus by Cyclebyte',
+    siteName: 'AIS-to-AR by Cyclebyte',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pelorus by Cyclebyte — Engineering Exhibition of Logreader',
+    title: 'AIS-to-AR by Cyclebyte — Live Ship Radio to Augmented Reality',
     description:
-      'Interactive 3D architecture, Manim mathematical proofs, and live synthetic !AIVDM simulation of a 2018 maritime AR system.',
+      'Interactive ITU-R M.1371 !AIVDM decoder, Spherical Mercator AR simulator, and architecture deep-dive.',
   },
   robots: {
     index: true,

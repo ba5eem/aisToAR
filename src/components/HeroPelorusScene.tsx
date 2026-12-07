@@ -260,17 +260,15 @@ export function HeroPelorusScene() {
     };
     window.addEventListener('resize', onResize);
 
-    // Intro cinematic sweep from raw signal (15%) -> structured AR lock (100%)
     let introFrame = prefersReduced ? 90 : 0;
     let rafId = 0;
+    let lastLabelSyncMs = 0;
     const projVec = new THREE.Vector3();
 
     const renderLoop = (nowMs: number) => {
       const tSec = nowMs * 0.001;
-      if (!prefersReduced && introFrame < 75) {
+      if (!prefersReduced && introFrame < 50 && fusionRef.current === 100) {
         introFrame += 1;
-        const eased = 1 - Math.pow(1 - introFrame / 75, 3);
-        fusionRef.current = Math.round(18 + eased * 82);
       }
 
       const f = fusionRef.current / 100;
@@ -282,6 +280,7 @@ export function HeroPelorusScene() {
 
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 460;
+      const shouldSyncLabels = nowMs === 0 || nowMs - lastLabelSyncMs > 120;
       const nextLabels: Array<{ id: string; left: number; top: number; visible: boolean }> = [];
 
       targetNodes.forEach((node, i) => {
@@ -296,21 +295,25 @@ export function HeroPelorusScene() {
           node.diamond.rotation.y = tSec * 0.9 + i;
         }
 
-        // Project 3D AR diamond anchor into 2D screen overlay coordinates
-        projVec.set(node.target.x, node.arHeight + 0.24, node.target.z);
-        projVec.project(camera);
-        const sx = (projVec.x * 0.5 + 0.5) * w;
-        const sy = (-projVec.y * 0.5 + 0.5) * h;
-        const inSafeBounds = sx > 56 && sx < w - 56 && sy > 36 && sy < h - 72;
-        nextLabels.push({
-          id: node.target.id,
-          left: sx,
-          top: sy,
-          visible: f > 0.38 && projVec.z < 1 && inSafeBounds,
-        });
+        if (shouldSyncLabels) {
+          projVec.set(node.target.x, node.arHeight + 0.24, node.target.z);
+          projVec.project(camera);
+          const sx = Math.round((projVec.x * 0.5 + 0.5) * w);
+          const sy = Math.round((-projVec.y * 0.5 + 0.5) * h);
+          const inSafeBounds = sx > 56 && sx < w - 56 && sy > 36 && sy < h - 72;
+          nextLabels.push({
+            id: node.target.id,
+            left: sx,
+            top: sy,
+            visible: f > 0.38 && projVec.z < 1 && inSafeBounds,
+          });
+        }
       });
 
-      setProjectedLabels(nextLabels);
+      if (shouldSyncLabels) {
+        lastLabelSyncMs = nowMs;
+        setProjectedLabels(nextLabels);
+      }
       renderer.render(scene, camera);
 
       if (!prefersReduced) {
@@ -320,7 +323,6 @@ export function HeroPelorusScene() {
 
     rafId = window.requestAnimationFrame(renderLoop);
     if (prefersReduced) {
-      // Re-render when slider changes in reduced motion mode
       const interval = window.setInterval(() => renderLoop(0), 250);
       return () => {
         window.cancelAnimationFrame(rafId);
@@ -343,10 +345,10 @@ export function HeroPelorusScene() {
 
   return (
     <div className={styles.stageWrap}>
-      <div className={styles.viewport} ref={mountRef} aria-label="3D Pelorus VHF-to-AR harbor projection" />
+      <div className={styles.viewport} ref={mountRef} aria-label="3D AIS-to-AR harbor projection" />
 
       {!webglReady && (
-        <div className={styles.fallbackCanvas} role="img" aria-label="2D Pelorus sighting chart fallback">
+        <div className={styles.fallbackCanvas} role="img" aria-label="2D AIS-to-AR sighting chart fallback">
           <svg viewBox="0 0 800 420" width="100%" height="100%">
             <rect width="800" height="420" fill="#081018" />
             <circle cx="400" cy="360" r="110" stroke="#E05A3A" strokeOpacity="0.4" fill="none" />

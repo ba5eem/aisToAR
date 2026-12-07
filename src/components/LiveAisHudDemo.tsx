@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildSyntheticFleet,
   decodeAivdmSentence,
@@ -24,6 +24,13 @@ const TIER_COLORS: Record<string, string> = {
   distance4: '#7E8F9F',
 };
 
+const SPAWN_PRESET_NAMES = [
+  { mmsi: '366990101', label: 'MV HALEAKALA', sog: 12.4 },
+  { mmsi: '367990202', label: 'TUG KOA', sog: 8.9 },
+  { mmsi: '368990303', label: 'RV MAHI', sog: 10.6 },
+  { mmsi: '538990404', label: 'KUKUI EXPRESS', sog: 14.2 },
+];
+
 export function LiveAisHudDemo() {
   const [stationId, setStationId] = useState<string>(OBSERVER_STATIONS[0].id);
   const station: ObserverStation =
@@ -34,8 +41,16 @@ export function LiveAisHudDemo() {
   const [enforceThreeMileCull, setEnforceThreeMileCull] = useState<boolean>(true);
   const [running, setRunning] = useState<boolean>(true);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
-  const [customPackets, setCustomPackets] = useState<DecodedAisPacket[]>([]);
+  const [customPackets, setCustomPackets] = useState<
+    Array<{ pkt: DecodedAisPacket; customName: string }>
+  >([]);
   const [selectedMmsi, setSelectedMmsi] = useState<string>('367400210');
+  const [statusFeedback, setStatusFeedback] = useState<string>(
+    'Drag the AR horizon or pan the Azimuth slider · Click any vessel to inspect its live !AIVDM decode'
+  );
+
+  // Drag-to-pan camera state directly on the AR Viewfinder
+  const dragStartRef = useRef<{ x: number; startAzimuth: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -64,45 +79,96 @@ export function LiveAisHudDemo() {
     if (st) {
       setAzimuth(st.defaultAzimuth);
       setCustomPackets([]);
+      setStatusFeedback(
+        `Observer $GPRMC fix moved to ${st.label} (${st.lat.toFixed(4)}°N, ${st.lon.toFixed(4)}°W)`
+      );
     }
   };
 
+  const handleEngineMode = (nextMode: 'legacy-2018' | 'modern-enu') => {
+    setEngineMode(nextMode);
+    setStatusFeedback(
+      nextMode === 'legacy-2018'
+        ? 'Active math: Original 2018 lib.js Spherical Mercator (includes authentic if(hdg)/else-if(sog) speed quirk)'
+        : 'Active math: Modern ENU local tangent plane (removes +7.35% Oahu Mercator stretch & restores speed)'
+    );
+  };
+
+  const handleToggleCull = () => {
+    setEnforceThreeMileCull((prev) => {
+      const next = !prev;
+      setStatusFeedback(
+        next
+          ? 'showDontShow(<3 mi) ON — distant vessels beyond 3 miles are hidden from the AR HUD'
+          : 'showDontShow(<3 mi) OFF — all received vessels including TRADEWIND CORAL (3.65 mi) are shown'
+      );
+      return next;
+    });
+  };
+
+  const handleToggleClock = () => {
+    setRunning((prev) => {
+      const next = !prev;
+      setStatusFeedback(
+        next ? 'Live 1 Hz VHF AIS broadcast stream resumed' : 'Simulation paused — inspect static frame values'
+      );
+      return next;
+    });
+  };
+
   const injectSyntheticVessel = () => {
-    const angleRad = (azimuth * Math.PI) / 180;
-    const distDeg = 0.0085 + (customPackets.length % 3) * 0.0055;
+    const preset = SPAWN_PRESET_NAMES[customPackets.length % SPAWN_PRESET_NAMES.length];
+    const spreadDeg = ((customPackets.length % 3) - 1) * 14;
+    const targetBearing = (azimuth + spreadDeg + 360) % 360;
+    const angleRad = (targetBearing * Math.PI) / 180;
+    const distDeg = 0.0075 + (customPackets.length % 3) * 0.0045;
     const lat = Number((station.lat + Math.cos(angleRad) * distDeg).toFixed(6));
     const lon = Number((station.lon + Math.sin(angleRad) * distDeg).toFixed(6));
-    const mmsi = `366990${100 + customPackets.length + 1}`;
+    const mmsi = `${preset.mmsi.slice(0, 7)}${String(10 + customPackets.length).slice(-2)}`;
+    const cog = Math.round((targetBearing + 95) % 360);
+
     const nmea = encodeSyntheticType1Aivdm({
       mmsi,
       lat,
       lon,
-      sog: 12.4,
-      cog: (azimuth + 90) % 360,
-      hdg: Math.round((azimuth + 90) % 360),
+      sog: preset.sog,
+      cog,
+      hdg: cog,
       navStatusCode: 0,
       channel: customPackets.length % 2 === 0 ? 'A' : 'B',
     });
-    const decoded = decodeAivdmSentence(nmea);
+    const decoded = decodeAivdmSentence(nmea, 1542758400000 + elapsedSec * 1000);
     if (decoded.packet) {
-      setCustomPackets((prev) => [decoded.packet!, ...prev.slice(0, 3)]);
+      setCustomPackets((prev) => [
+        { pkt: decoded.packet!, customName: preset.label },
+        ...prev.slice(0, 3),
+      ]);
       setSelectedMmsi(mmsi);
+      setStatusFeedback(
+        `Injected live !AIVDM contact ${preset.label} (MMSI ${mmsi}) directly ahead at ${targetBearing}°`
+      );
     }
   };
 
   const fleet = useMemo(() => {
-    const base = buildSyntheticFleet(station, elapsedSec);
+    const base = buildSyntheticFleet(station, elapsedSec).map((pkt) => ({
+      pkt,
+      customName: undefined as string | undefined,
+    }));
     return [...customPackets, ...base];
   }, [station, elapsedSec, customPackets]);
 
   const projectedItems = useMemo(() => {
-    return fleet.map((pkt, idx) => {
+    return fleet.map(({ pkt, customName }, idx) => {
       const hudObj: LegacyAisHudObject = makeAisObj(
         { lat: station.lat, lon: station.lon },
         pkt,
         elapsedSec * fleet.length + idx,
         engineMode
       );
+      if (customName) {
+        hudObj.name = customName;
+      }
       const bearingDeg = geo.bearing(station.lat, station.lon, pkt.lat, pkt.lon);
       const shardInfo = resolveMmsiShard(pkt.mmsi);
       return { pkt, hudObj, bearingDeg, shardInfo };
@@ -124,26 +190,51 @@ export function LiveAisHudDemo() {
     return diff;
   };
 
+  // Drag handlers on AR camera horizon
+  const onArPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    dragStartRef.current = { x: e.clientX, startAzimuth: azimuth };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onArPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStartRef.current) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const nextAz = (Math.round(dragStartRef.current.startAzimuth - dx * 0.35) % 360 + 360) % 360;
+    setAzimuth(nextAz);
+  };
+
+  const onArPointerUp = () => {
+    dragStartRef.current = null;
+  };
+
+  const inFovItems = visibleItems
+    .map((item) => ({
+      item,
+      rel: relativeAngle(item.bearingDeg, azimuth),
+    }))
+    .filter(({ rel }) => Math.abs(rel) <= FOV_HALF)
+    .sort((a, b) => a.rel - b.rel);
+
   return (
     <div className={styles.demoRoot}>
-      {/* Honest Provenance Banner */}
-      <div className={styles.provenanceBanner}>
-        <span className={styles.bannerBadge}>SIMULATION DISCLOSURE</span>
-        <p>
-          The original 2018 <code className="mono">ba5eem/logreader</code> server required physical
-          USB serial hardware (<code className="mono">dAISy</code> VHF receiver) and an offline local
-          network. This browser laboratory executes a <strong>faithful TypeScript port</strong> of
-          the original <code className="mono">lib.js</code> spatial projection, Haversine tiering,
-          and ITU country-shard algorithms against <strong>100% synthetic</strong> ITU-R M.1371{' '}
-          <code className="mono">!AIVDM</code> packets.
-        </p>
+      {/* Live Feedback Status Strip */}
+      <div className={styles.liveStrip} role="status" aria-live="polite">
+        <span className={styles.livePill}>
+          <span
+            className={`${styles.liveDot} ${running ? styles.liveDotPulse : ''}`}
+            aria-hidden="true"
+          />
+          {running ? `LIVE 1 Hz · TICK #${elapsedSec}` : 'PAUSED'}
+        </span>
+        <span className={styles.feedbackText}>{statusFeedback}</span>
       </div>
 
       {/* Top Instrument Control Console */}
       <div className={`instrument-frame ${styles.controlsPanel}`}>
         <div className={styles.controlGroup}>
           <label htmlFor="demo-station-select" className={`mono ${styles.ctrlLabel}`}>
-            OBSERVER FIELD STATION ($GPRMC)
+            1. OBSERVER LOCATION ($GPRMC)
           </label>
           <select
             id="demo-station-select"
@@ -162,7 +253,7 @@ export function LiveAisHudDemo() {
 
         <div className={styles.controlGroup}>
           <label htmlFor="demo-azimuth-slider" className={`mono ${styles.ctrlLabel}`}>
-            PELORUS CAMERA AZIMUTH: {azimuth}°
+            2. PAN PHONE CAMERA AZIMUTH: {azimuth}°
           </label>
           <input
             id="demo-azimuth-slider"
@@ -184,8 +275,13 @@ export function LiveAisHudDemo() {
                 key={b.lbl}
                 type="button"
                 id={`demo-bearing-btn-${b.deg}`}
-                className={`mono ${styles.miniBtn}`}
-                onClick={() => setAzimuth(b.deg)}
+                className={`mono ${styles.miniBtn} ${
+                  Math.abs(azimuth - b.deg) <= 5 ? styles.miniBtnActive : ''
+                }`}
+                onClick={() => {
+                  setAzimuth(b.deg);
+                  setStatusFeedback(`Camera locked to bearing ${b.lbl}`);
+                }}
               >
                 {b.lbl}
               </button>
@@ -194,14 +290,14 @@ export function LiveAisHudDemo() {
         </div>
 
         <div className={styles.controlGroup}>
-          <span className={`mono ${styles.ctrlLabel}`}>ENGINE &amp; CULLING CONTROLS</span>
+          <span className={`mono ${styles.ctrlLabel}`}>3. PROJECTION ENGINE &amp; ACTIONS</span>
           <div className="segmented-control" role="group" aria-label="Projection math version">
             <button
               type="button"
               id="demo-mode-legacy"
               className="segmented-btn"
               aria-pressed={engineMode === 'legacy-2018'}
-              onClick={() => setEngineMode('legacy-2018')}
+              onClick={() => handleEngineMode('legacy-2018')}
             >
               2018 lib.js
             </button>
@@ -210,7 +306,7 @@ export function LiveAisHudDemo() {
               id="demo-mode-modern"
               className="segmented-btn"
               aria-pressed={engineMode === 'modern-enu'}
-              onClick={() => setEngineMode('modern-enu')}
+              onClick={() => handleEngineMode('modern-enu')}
             >
               Modern ENU
             </button>
@@ -219,105 +315,110 @@ export function LiveAisHudDemo() {
           <div className={styles.actionRow}>
             <button
               type="button"
-              id="demo-toggle-clock"
-              className={`mono ${styles.miniBtn}`}
-              onClick={() => setRunning((r) => !r)}
-            >
-              {running ? 'Pause 1Hz Poll' : 'Resume 1Hz Poll'}
-            </button>
-            <button
-              type="button"
-              id="demo-toggle-cull"
-              className={`mono ${styles.miniBtn}`}
-              aria-pressed={enforceThreeMileCull}
-              onClick={() => setEnforceThreeMileCull((c) => !c)}
-            >
-              showDontShow(&lt;3mi): {enforceThreeMileCull ? 'ON' : 'OFF'}
-            </button>
-            <button
-              type="button"
               id="demo-inject-vessel"
               className={`mono ${styles.injectBtn}`}
               onClick={injectSyntheticVessel}
             >
-              + Inject !AIVDM Contact
+              + Spawn Vessel Ahead
+            </button>
+            <button
+              type="button"
+              id="demo-toggle-cull"
+              className={`mono ${styles.miniBtn} ${enforceThreeMileCull ? styles.miniBtnActive : ''}`}
+              aria-pressed={enforceThreeMileCull}
+              onClick={handleToggleCull}
+            >
+              3-Mi Filter: {enforceThreeMileCull ? 'ON' : 'OFF'}
+            </button>
+            <button
+              type="button"
+              id="demo-toggle-clock"
+              className={`mono ${styles.miniBtn}`}
+              onClick={handleToggleClock}
+            >
+              {running ? 'Pause' : 'Resume'}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Synchronized Dual Viewports: Bridge-Wing AR Camera + Top-Down Mercator Plot */}
+      {/* Synchronized Dual Viewports: Mobile AR Camera Horizon + Top-Down Mercator Radar */}
       <div className={styles.dualViewports}>
-        {/* Left: ViroReact Mobile AR Horizon View */}
+        {/* Left: ViroReact Mobile AR Horizon View (Interactive Drag-to-Pan) */}
         <div className={`instrument-frame ${styles.arViewport}`}>
           <div className={styles.paneHeader}>
             <span className="mono">
-              VIROREACT AR CAMERA HORIZON · FOV {((azimuth - FOV_HALF + 360) % 360).toFixed(0)}°–
+              IPHONE AR CAMERA VIEW · DRAG TO PAN · FOV {((azimuth - FOV_HALF + 360) % 360).toFixed(0)}°–
               {((azimuth + FOV_HALF) % 360).toFixed(0)}°
             </span>
             <span className="mono" style={{ color: 'var(--signal-daisy)' }}>
-              {visibleItems.length}/{projectedItems.length} RENDERED
+              {inFovItems.length} IN VIEW · {visibleItems.length}/{projectedItems.length} ACTIVE
             </span>
           </div>
 
-          <div className={styles.arStage}>
+          <div
+            className={styles.arStage}
+            onPointerDown={onArPointerDown}
+            onPointerMove={onArPointerMove}
+            onPointerUp={onArPointerUp}
+            onPointerCancel={onArPointerUp}
+            title="Drag left or right to pan the AR camera"
+          >
             <div className={styles.compassTape}>
               <span>{((azimuth - 35 + 360) % 360).toFixed(0)}°</span>
               <span style={{ color: 'var(--signal-vermilion)', fontWeight: 700 }}>
-                ▼ {azimuth}° LUBBER
+                ▼ {azimuth}° HEADING
               </span>
               <span>{((azimuth + 35) % 360).toFixed(0)}°</span>
             </div>
 
+            {/* Subtle sea horizon & vessel silhouettes along horizon line */}
             <div className={styles.horizonLine} />
 
-            {(() => {
-              const inFovItems = visibleItems
-                .map((item) => ({
-                  item,
-                  rel: relativeAngle(item.bearingDeg, azimuth),
-                }))
-                .filter(({ rel }) => Math.abs(rel) <= FOV_HALF)
-                .sort((a, b) => a.rel - b.rel);
+            {inFovItems.map(({ item, rel }, laneIdx) => {
+              const lanes = [23, 39, 55, 73];
+              const leftPct = Math.max(16, Math.min(84, 50 + (rel / FOV_HALF) * 38));
+              const topPct = lanes[laneIdx % lanes.length];
+              const color = TIER_COLORS[item.hudObj.distance] ?? '#4B9CD3';
+              const isSelected = item.pkt.mmsi === activeItem.pkt.mmsi;
 
-              const lanes = [24, 40, 56, 74];
-              return inFovItems.map(({ item, rel }, laneIdx) => {
-                const leftPct = Math.max(18, Math.min(82, 50 + (rel / FOV_HALF) * 38));
-                const topPct = lanes[laneIdx % lanes.length];
-                const color = TIER_COLORS[item.hudObj.distance] ?? '#4B9CD3';
-                const isSelected = item.pkt.mmsi === activeItem.pkt.mmsi;
+              return (
+                <button
+                  key={item.pkt.mmsi}
+                  type="button"
+                  id={`demo-ar-marker-${item.pkt.mmsi}`}
+                  className={`${styles.arMarker} ${isSelected ? styles.arMarkerSelected : ''}`}
+                  style={{
+                    left: `${leftPct.toFixed(2)}%`,
+                    top: `${topPct}%`,
+                    borderColor: color,
+                  }}
+                  onClick={() => {
+                    setSelectedMmsi(item.pkt.mmsi);
+                    setStatusFeedback(
+                      `Locked onto ${item.hudObj.name} (${item.hudObj.distanceInMiles} mi · AR x=${item.hudObj.x}m, z=${item.hudObj.z}m)`
+                    );
+                  }}
+                >
+                  <span className={styles.arTitle}>
+                    {isSelected ? '◉ ' : ''}
+                    {item.hudObj.name}
+                  </span>
+                  <span className="mono" style={{ color }}>
+                    {item.hudObj.distanceInMiles} mi · scl:{item.hudObj.scl}
+                  </span>
+                  <span className={`mono ${styles.arMeta}`}>
+                    HDG {item.hudObj.hdg}{' '}
+                    {item.hudObj.speed !== undefined ? `· ${item.hudObj.speed} kt` : ''}
+                  </span>
+                </button>
+              );
+            })}
 
-                return (
-                  <button
-                    key={item.pkt.mmsi}
-                    type="button"
-                    id={`demo-ar-marker-${item.pkt.mmsi}`}
-                    className={`${styles.arMarker} ${isSelected ? styles.arMarkerSelected : ''}`}
-                    style={{
-                      left: `${leftPct.toFixed(2)}%`,
-                      top: `${topPct}%`,
-                      borderColor: color,
-                    }}
-                    onClick={() => setSelectedMmsi(item.pkt.mmsi)}
-                  >
-                    <span className={styles.arTitle}>{item.hudObj.name}</span>
-                    <span className="mono" style={{ color }}>
-                      {item.hudObj.distanceInMiles} mi · scl:{item.hudObj.scl}
-                    </span>
-                    <span className={`mono ${styles.arMeta}`}>
-                      HDG {item.hudObj.hdg}{' '}
-                      {item.hudObj.speed !== undefined ? `· ${item.hudObj.speed} kt` : ''}
-                    </span>
-                  </button>
-                );
-              });
-            })()}
-
-            {visibleItems.filter((i) => Math.abs(relativeAngle(i.bearingDeg, azimuth)) <= FOV_HALF)
-              .length === 0 && (
+            {inFovItems.length === 0 && (
               <div className={styles.emptyFovHint}>
-                No contacts inside current {azimuth}° camera sector — drag the Pelorus Azimuth
-                slider or click <strong>+ Inject !AIVDM Contact</strong>.
+                No ships in this {azimuth}° sector. Drag horizontally, press{' '}
+                <strong>SSE 155°</strong>, or click <strong>+ Spawn Vessel Ahead</strong>.
               </div>
             )}
           </div>
@@ -327,16 +428,21 @@ export function LiveAisHudDemo() {
         <div className={`instrument-frame ${styles.radarViewport}`}>
           <div className={styles.paneHeader}>
             <span className="mono">
-              LOCAL METER SPACE (X EAST, -Z NORTH) ·{' '}
-              {engineMode === 'legacy-2018' ? 'SPHERICAL MERCATOR' : 'ENU TANGENT'}
+              TOP-DOWN METER SPACE (X EAST, -Z NORTH) ·{' '}
+              {engineMode === 'legacy-2018' ? '2018 MERCATOR' : 'MODERN ENU'}
             </span>
             <span className="mono">RINGS: 1 / 2 / 3 MI</span>
           </div>
 
-          <svg viewBox="-260 -260 520 520" className={styles.radarSvg} role="img" aria-label="Top-down local meter space radar plot">
+          <svg
+            viewBox="-260 -260 520 520"
+            className={styles.radarSvg}
+            role="img"
+            aria-label="Top-down local meter space radar plot"
+          >
             <rect x="-260" y="-260" width="520" height="520" fill="#060d15" />
 
-            {/* Camera FOV Wedge (rounded for exact SSR/CSR hydration parity) */}
+            {/* Camera FOV Wedge */}
             {(() => {
               const r = 245;
               const a1 = ((azimuth - FOV_HALF - 90) * Math.PI) / 180;
@@ -348,9 +454,9 @@ export function LiveAisHudDemo() {
               return (
                 <path
                   d={`M 0 0 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
-                  fill="rgba(224, 90, 58, 0.09)"
-                  stroke="rgba(224, 90, 58, 0.32)"
-                  strokeWidth="1"
+                  fill="rgba(224, 90, 58, 0.11)"
+                  stroke="rgba(224, 90, 58, 0.38)"
+                  strokeWidth="1.2"
                 />
               );
             })()}
@@ -359,10 +465,10 @@ export function LiveAisHudDemo() {
             <line x1="-250" y1="0" x2="250" y2="0" stroke="rgba(237,234,226,0.12)" />
             <line x1="0" y1="-250" x2="0" y2="250" stroke="rgba(237,234,226,0.12)" />
 
-            {/* 1 mi (~1609m -> 62px), 2 mi (124px), 3 mi showDontShow cutoff (186px) */}
-            <circle cx="0" cy="0" r="62" fill="none" stroke="#E05A3A" strokeOpacity="0.35" strokeDasharray="3 3" />
-            <circle cx="0" cy="0" r="124" fill="none" stroke="#C99A49" strokeOpacity="0.35" strokeDasharray="3 3" />
-            <circle cx="0" cy="0" r="186" fill="none" stroke="#4B9CD3" strokeOpacity="0.5" />
+            {/* 1 mi, 2 mi, 3 mi cutoff */}
+            <circle cx="0" cy="0" r="62" fill="none" stroke="#E05A3A" strokeOpacity="0.38" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="124" fill="none" stroke="#C99A49" strokeOpacity="0.38" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="186" fill="none" stroke="#4B9CD3" strokeOpacity="0.55" />
             <text x="6" y="-191" fill="#4B9CD3" fontSize="10" fontFamily="monospace">
               3.0 mi showDontShow() boundary
             </text>
@@ -370,7 +476,7 @@ export function LiveAisHudDemo() {
             {/* Observer Origin */}
             <circle cx="0" cy="0" r="5" fill="#2EC47A" />
 
-            {/* Projected Contacts with staggered label anchors to avoid origin collisions */}
+            {/* Projected Contacts */}
             {projectedItems.map((item, idx) => {
               const scale = 0.0385;
               const pxNum = Math.max(-232, Math.min(232, item.hudObj.x * scale));
@@ -386,11 +492,28 @@ export function LiveAisHudDemo() {
               return (
                 <g
                   key={item.pkt.mmsi}
-                  style={{ cursor: 'pointer', opacity: culled ? 0.3 : 1 }}
-                  onClick={() => setSelectedMmsi(item.pkt.mmsi)}
+                  style={{ cursor: 'pointer', opacity: culled ? 0.28 : 1 }}
+                  onClick={() => {
+                    setSelectedMmsi(item.pkt.mmsi);
+                    setStatusFeedback(
+                      `Selected ${item.hudObj.name} on radar · Bearing ${item.bearingDeg.toFixed(0)}°`
+                    );
+                  }}
                 >
                   {selected && (
-                    <circle cx={px} cy={py} r="12" fill="none" stroke="#EDEAE2" strokeWidth="1.4" />
+                    <>
+                      <line
+                        x1="0"
+                        y1="0"
+                        x2={px}
+                        y2={py}
+                        stroke={color}
+                        strokeWidth="1"
+                        strokeDasharray="3 3"
+                        strokeOpacity="0.65"
+                      />
+                      <circle cx={px} cy={py} r="12" fill="none" stroke="#EDEAE2" strokeWidth="1.5" />
+                    </>
                   )}
                   <circle cx={px} cy={py} r="5.5" fill={color} />
                   <text
@@ -414,7 +537,7 @@ export function LiveAisHudDemo() {
       <div className={styles.inspectorGrid}>
         <div className={`instrument-frame ${styles.streamCard}`}>
           <div className={styles.paneHeader}>
-            <span className="mono">SYNTHETIC SERIAL BUFFER (dAISy + $GPRMC)</span>
+            <span className="mono">SYNTHETIC VHF RADIO STREAM (!AIVDM + $GPRMC)</span>
             <span className="mono">CLICK ROW TO INSPECT</span>
           </div>
           <div className={styles.nmeaList}>
@@ -427,7 +550,10 @@ export function LiveAisHudDemo() {
                   type="button"
                   id={`demo-nmea-row-${item.pkt.mmsi}`}
                   className={`mono ${styles.nmeaRow} ${selected ? styles.nmeaRowActive : ''}`}
-                  onClick={() => setSelectedMmsi(item.pkt.mmsi)}
+                  onClick={() => {
+                    setSelectedMmsi(item.pkt.mmsi);
+                    setStatusFeedback(`Inspecting raw !AIVDM frame for ${item.hudObj.name}`);
+                  }}
                 >
                   <span>{item.pkt.rawNmea}</span>
                   <span className={styles.nmeaTag}>
@@ -442,7 +568,7 @@ export function LiveAisHudDemo() {
         <div className={`instrument-frame ${styles.jsonCard}`}>
           <div className={styles.paneHeader}>
             <span className="mono">
-              makeAisObj(device, elem) OUTPUT · {activeItem.shardInfo.shardKey}
+              makeAisObj() OUTPUT · {activeItem.shardInfo.shardKey}
             </span>
             <span className="mono" style={{ color: 'var(--signal-brass)' }}>
               -{activeItem.shardInfo.comparisonsSavedPct}% DB scans
@@ -453,17 +579,26 @@ export function LiveAisHudDemo() {
           </pre>
           {engineMode === 'legacy-2018' && activeItem.pkt.hdg !== undefined && (
             <div className={styles.legacyQuirkNote}>
-              <strong>Authentic 2018 quirk visible above:</strong> Because{' '}
-              <code className="mono">elem.hdg</code> ({activeItem.pkt.hdg}°) is present,{' '}
+              <strong>Real 2018 quirk preserved:</strong> Because{' '}
+              <code className="mono">elem.hdg</code> ({activeItem.pkt.hdg}°) is present, my original{' '}
               <code className="mono">lib.js:289-299</code> entered{' '}
               <code className="mono">if (hdg)</code> and skipped{' '}
               <code className="mono">else if (sog)</code>—omitting{' '}
-              <code className="mono">speed</code>! Switch to <strong>Modern ENU</strong> above to
-              compare.
+              <code className="mono">speed</code>. Toggle <strong>Modern ENU</strong> above to see
+              the fix live.
             </div>
           )}
         </div>
       </div>
+
+      {/* Compact Provenance Note */}
+      <p className={styles.footnote}>
+        <strong>Synthetic browser simulation:</strong> My original 2018 server ran against a
+        physical USB <code className="mono">dAISy</code> VHF receiver on an offline Raspberry Pi.
+        This live browser simulator runs a faithful TypeScript port of my original{' '}
+        <code className="mono">lib.js</code> coordinate, Haversine, and MMSI-sharding functions over
+        real-time synthetic ITU-R M.1371 <code className="mono">!AIVDM</code> packets.
+      </p>
     </div>
   );
 }

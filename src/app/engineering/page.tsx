@@ -9,9 +9,9 @@ import { MID_SHARD_STATS, TOTAL_MMSI_DB_RECORDS } from '@/lib/pelorusEngine';
 import styles from './engineering.module.css';
 
 export const metadata: Metadata = {
-  title: 'Engineering Challenges & Evolution of an Engineer',
+  title: 'Engineering Challenges & How I Evolved',
   description:
-    'Deep editorial case studies on ITU-R M.1371 6-bit decoding, outdoor AR perspective scaling, 64,119-vessel sharding on a Raspberry Pi Zero W, and 2018-vs-modern engineering reflections.',
+    'Four technical case studies from my AIS-to-AR (logreader) codebase—6-bit !AIVDM unpacking, 64,119-ship sharding on a Pi Zero W, outdoor AR scaling, and honest 2018-vs-today diffs.',
 };
 
 export default function EngineeringPage() {
@@ -19,10 +19,10 @@ export default function EngineeringPage() {
     <>
       <header className="monograph-header">
         <div className="container">
-          <h1>Hard problems on real water—and what they taught.</h1>
+          <h1>Hard problems on real water—and what they taught me.</h1>
           <p className="lead">
-            Four technical case studies drawn directly from <code className="mono">ba5eem/logreader</code>,
-            followed by a candid look at early-career imperfections and how Baseem architects
+            Four technical case studies from my original <code className="mono">logreader</code>{' '}
+            codebase, followed by an honest look at my early-career bugs and how I architect
             telemetry systems today.
           </p>
         </div>
@@ -41,11 +41,11 @@ export default function EngineeringPage() {
                 collision invalidates the entire sentence.
               </p>
               <p>
-                On shore, hardware failure modes were physical as well as algorithmic: macOS laptops
+                On shore, the failure modes were physical as well as algorithmic: macOS laptops
                 entering sleep mode severed the USB CDC-ACM link (<code className="mono">DAISY.md</code>),
-                and migrating onto a headless Linux <strong>Raspberry Pi Zero W</strong> broke port
-                auto-discovery when <code className="mono">/dev/tty.usbmodem*</code> became{' '}
-                <code className="mono">/dev/ttyACM0</code>—fixed on branch{' '}
+                and migrating onto a headless Linux <strong>Raspberry Pi Zero W</strong> broke my
+                port auto-discovery when <code className="mono">/dev/tty.usbmodem*</code> became{' '}
+                <code className="mono">/dev/ttyACM0</code>—which I patched on branch{' '}
                 <code className="mono">rpi</code> (<code className="mono">de015c1</code>).
               </p>
             </div>
@@ -72,17 +72,17 @@ export default function EngineeringPage() {
             <div>
               <h2>Case Study II — Sharding 64,119 ships for a 1 GHz single-core Pi.</h2>
               <p>
-                AIS position packets arrive every 2–10 seconds, but ship names arrive only once
-                every <strong>6 minutes</strong> in Type&nbsp;5 static broadcasts. To label hulls
-                immediately offline at sea, Baseem compiled a <strong>64,119-record global MMSI
+                AIS position packets arrive every 2–10 seconds, but ship names broadcast only once
+                every <strong>6 minutes</strong> in Type&nbsp;5 static packets. To label hulls
+                immediately offline at sea, I imported a <strong>64,119-record global MMSI
                 registry</strong> (<code className="mono">f3174db</code>, June 29, 2018).
               </p>
               <p>
                 Scanning a 5.8&nbsp;MB monolithic array via <code className="mono">Array.filter()</code>{' '}
-                on every packet bogged down the Raspberry Pi Zero W&rsquo;s single-core ARM11 CPU.
-                Three days later (<code className="mono">5d065a6</code>, July 2, 2018), he profiled
-                3-digit <strong>ITU Maritime Identification Digit (MID)</strong> frequencies and
-                split 21,464 high-traffic vessels across 14 country modules—cutting US{' '}
+                on every packet stalled my Raspberry Pi Zero W&rsquo;s single-core ARM11 CPU. Three
+                days later (<code className="mono">5d065a6</code>, July 2, 2018), I profiled 3-digit{' '}
+                <strong>ITU Maritime Identification Digit (MID)</strong> frequencies and split
+                21,464 high-traffic vessels across 14 country modules—cutting US{' '}
                 <code className="mono">366xxx</code> scans by <strong>99.0%</strong> (649 vs.
                 64,119 comparisons).
               </p>
@@ -94,7 +94,7 @@ export default function EngineeringPage() {
                 videoSrc="/media/mid-shard-lookup.mp4"
                 posterSrc="/media/mid-shard-lookup-poster.png"
                 title="COMPLEXITY EVOLUTION · O(N) SCAN → O(N/k) ITU SHARDS → O(1) MAP"
-                caption="Comparison of the June 29 monolithic scan (64,119 records), the July 2 ITU 3-digit country-prefix router (data/index.js), and a modern O(1) in-memory hash index."
+                caption="Comparison of my June 29 monolithic scan (64,119 records), my July 2 ITU 3-digit country-prefix router (data/index.js), and a modern O(1) in-memory hash index."
               />
             </div>
           </div>
@@ -139,11 +139,11 @@ export default function EngineeringPage() {
                 GPS float jitter caused distant labels to dance across the sky.
               </p>
               <p style={{ marginBottom: 0 }}>
-                <strong>Implemented solution:</strong> 6-decimal coordinate quantization (
+                <strong>How I solved it:</strong> 6-decimal coordinate quantization (
                 <code className="mono">precision(coord, 6)</code> ≈ 11&nbsp;cm), a hard 3-mile
                 visibility horizon (<code className="mono">showDontShow</code>), ±100&nbsp;m
                 cardinal calibration beacons (<code className="mono">geo._makeCompass</code>), and
-                the 8-tier <code className="mono">poiScaleSize</code> multiplier (<code className="mono">10x</code>{' '}
+                an 8-tier <code className="mono">poiScaleSize</code> multiplier (<code className="mono">10x</code>{' '}
                 to <code className="mono">1000x</code>).
               </p>
             </div>
@@ -152,37 +152,36 @@ export default function EngineeringPage() {
               <h3>Case Study IV — Cross-Platform Serial Enumeration (macOS vs. Linux)</h3>
               <p>
                 On macOS, the dAISy receiver enumerated as{' '}
-                <code className="mono">/dev/tty.usbmodem14541</code>, so{' '}
+                <code className="mono">/dev/tty.usbmodem14541</code>, so my{' '}
                 <code className="mono">findPort()</code> sliced{' '}
                 <code className="mono">comName.substring(9).substring(8, 0) === &apos;usbmodem&apos;</code>.
                 On Raspbian Linux, USB CDC-ACM devices enumerate as{' '}
                 <code className="mono">/dev/ttyACM0</code>—where{' '}
                 <code className="mono">substring(9)</code> stripped <code className="mono">/dev/ttyA</code>{' '}
-                and left <code className="mono">&apos;CM0&apos;</code>!
+                and left <code className="mono">&apos;CM0&apos;</code>.
               </p>
               <p style={{ marginBottom: 0 }}>
-                <strong>Trade-off &amp; lesson:</strong> Branch <code className="mono">rpi</code>{' '}
-                patched the string check to <code className="mono">test === &apos;CM0&apos;</code>{' '}
-                under field deadline pressure. Today, matching hardware descriptors by USB{' '}
-                <code className="mono">vendorId</code> / <code className="mono">productId</code>{' '}
-                works identically across macOS, Linux, and Windows.
+                <strong>Trade-off &amp; lesson:</strong> On branch <code className="mono">rpi</code>{' '}
+                I patched the string check to <code className="mono">test === &apos;CM0&apos;</code>{' '}
+                to make a field demo deadline. Today I match hardware descriptors by USB{' '}
+                <code className="mono">vendorId</code> / <code className="mono">productId</code> so
+                it works identically across macOS, Linux, and Windows.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 07 — THE EVOLUTION OF AN ENGINEER */}
+      {/* EVOLUTION OF AN ENGINEER */}
       <section className="surface-dark section-pad">
         <div className="container">
           <div className={styles.evolutionIntro}>
-            <h2>The Evolution of an Engineer: 2018 vs. Today.</h2>
+            <h2>How I code now vs. how I coded in 2018.</h2>
             <p>
-              Rewriting early code to look flawless would miss the entire point of keeping an
-              engineering archive. The bugs and detours inside <code className="mono">logreader</code>{' '}
-              are concrete snapshots of a developer teaching himself binary streams, functional
-              JavaScript, and spherical geometry in real time—contrasted below with how Baseem
-              designs production systems today.
+              Polishing away my earliest mistakes would defeat the purpose of sharing my first major
+              project. The bugs and detours inside <code className="mono">logreader</code> show me
+              teaching myself binary streams, functional JavaScript, and spherical geometry in real
+              time—contrasted below with how I design production systems today.
             </p>
           </div>
 
@@ -193,14 +192,14 @@ export default function EngineeringPage() {
                   <h3>{comp.title}</h3>
                   <p><RichText text={comp.era2018Summary} /></p>
                   <p className={styles.whyNote}>
-                    <strong>Why it happened in 2018:</strong> <RichText text={comp.whyItHappened} />
+                    <strong>Why I wrote it that way in 2018:</strong> <RichText text={comp.whyItHappened} />
                   </p>
                 </div>
 
                 <div className={styles.codeDiffGrid}>
                   <div>
                     <div className={`mono ${styles.diffLabelOld}`}>
-                      ORIGINAL 2018 IMPLEMENTATION (ba5eem/logreader)
+                      MY ORIGINAL 2018 CODE (ba5eem/logreader)
                     </div>
                     <pre className="code-block">
                       <code>{comp.era2018Code}</code>
@@ -209,7 +208,7 @@ export default function EngineeringPage() {
 
                   <div>
                     <div className={`mono ${styles.diffLabelNew}`}>
-                      MODERNIZED ARCHITECTURE (PROPOSED TODAY)
+                      HOW I WRITE IT TODAY
                     </div>
                     <pre className="code-block">
                       <code>{comp.modernCode}</code>
@@ -221,15 +220,14 @@ export default function EngineeringPage() {
             ))}
           </div>
 
-          {/* How I Would Architect Pelorus Today */}
+          {/* How I Would Architect AIS-to-AR Today */}
           <div className={`instrument-frame ${styles.modernBlueprint}`}>
-            <h3>How Baseem Would Architect Pelorus Today (Proposed Modern Blueprint)</h3>
+            <h3>How I Would Architect AIS-to-AR Today</h3>
             <p>
               <em>
-                Note: The architecture below represents how Baseem designs telemetry systems today
-                (as demonstrated in Cyclebyte&rsquo;s <strong>Conspectus</strong> and{' '}
-                <strong>Spectavi</strong>), clearly distinguished from the 2018{' '}
-                <code className="mono">logreader</code> prototype:
+                This proposed architecture reflects how I build sensor-ingestion platforms today
+                (such as <strong>Conspectus</strong> and <strong>Spectavi</strong> under Cyclebyte),
+                distinct from my original 2018 <code className="mono">logreader</code> server:
               </em>
             </p>
             <ul className={styles.blueprintList}>
@@ -243,14 +241,13 @@ export default function EngineeringPage() {
                 unbounded <code className="mono">arr</code> array and 14 JS shard files with an
                 in-memory <code className="mono">Map&lt;MMSI, VesselTrack&gt;</code> backed by an
                 embedded SQLite B-tree (on edge) or PostGIS spatial index (in cloud), evicting stale
-                tracks via configurable TTLs.
+                tracks via TTLs.
               </li>
               <li>
                 <strong>Event-Driven Push over WebSockets / SSE:</strong> Replace 1&nbsp;Hz{' '}
                 <code className="mono">POST /</code> full-array re-decoding with sub-50ms delta
-                pushes to connected AR displays, decoupling observer IMU/GPS sensor fusion on the
-                mobile device (ARKit GeoTracking / CoreLocation + Kalman filtering) from radio
-                reception.
+                pushes to connected AR displays, decoupling mobile IMU/GPS fusion (ARKit GeoTracking
+                + CoreLocation) from radio reception.
               </li>
               <li>
                 <strong>Ellipsoidal WGS84 → ECEF → ENU Tangent Math:</strong> Project vessel
@@ -260,11 +257,11 @@ export default function EngineeringPage() {
             </ul>
 
             <div className="btn-row" style={{ marginTop: '1.75rem' }}>
-              <Link href="/demo/" id="eng-cta-demo" className="btn-primary">
-                Compare 2018 vs. ENU Math Live in the Demo →
+              <Link href="/" id="eng-cta-demo" className="btn-primary">
+                Compare 2018 vs. ENU Math in the Simulator →
               </Link>
               <Link href="/about/" id="eng-cta-about" className="btn-secondary">
-                About Baseem Missaghi
+                About Me
               </Link>
             </div>
           </div>

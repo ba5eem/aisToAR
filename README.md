@@ -1,29 +1,24 @@
-# Pelorus by Cyclebyte
+# AIS-to-AR by Cyclebyte
 
-**Sighting the invisible sea.**
+**Live ship radio to Augmented Reality.**
 
-An interactive software engineering monograph and synthetic browser laboratory reviving `ba5eem/logreader` (2018–2019)—Baseem Missaghi’s first major programming project, originally built in Honolulu, Hawaiʻi as the spatial telemetry server for **AISHUD** (*Automatic Identification System Heads-Up Display*).
+An interactive portfolio exhibition and browser simulator of my first major programming project—originally built in 2018–2019 as `logreader` in Honolulu, Hawaiʻi—fusing live 162 MHz VHF marine AIS ship transponders, Spherical Mercator geometry, and mobile Augmented Reality.
 
----
+## Pages
 
-## Exhibition Overview
-
-- **Home (`/`)** — Interactive Three.js 3D VHF-to-AR harbor projection, bridge-wing split-attention experiment, and monograph index.
-- **The Story (`/story/`)** — Verified historical narrative from Day 1 (`b917d1b`, April 16, 2018) through coastal field trials at Sand Island and Lanaʻi, with explicit open prompts where personal memories live outside Git.
-- **Interactive Demo (`/demo/`)** — Browser simulation executing a faithful TypeScript port of the original 2018 `lib.js` Spherical Mercator, Haversine, compass, and 14-shard MMSI lookup engine over 100% synthetic ITU-R M.1371 `!AIVDM` & NMEA `$GPRMC` streams.
-- **Architecture (`/architecture/`)** — Six-stage interactive pipeline explorer with Recruiter, Developer, and Senior Engineer depth lenses, live Mercator latitude distortion calculator, and the complete Technical Dossier.
-- **Engineering (`/engineering/`)** — Four deep technical case studies, pre-rendered Manim mathematical animations, PixelFX-inspired `dAISy` dual-channel LED diagnostic simulator, and candid 2018-vs-today code comparisons.
-- **Development History (`/history/`)** — Interactive 425-commit cadence explorer across `master`, `rpi`, and `workshop`, plus the multi-year Cyclebyte lineage (*Conspectus*, *Spectavi*).
-- **About (`/about/`) & Hire (`/hire/`)** — Baseem Missaghi’s engineering trajectory, transparent authorship attribution, and recruiter/hiring manager dossier.
-- **Privacy (`/privacy/`)** — Zero cookies, zero analytics, zero tracking, and archival sanitization policy.
+- **Home (`/`)** — Compact 5-second overview + live interactive AIS-to-AR simulator directly above the fold, followed by the Bridge-Wing Problem comparator, 3D harbor projection, and Manim mathematical proof.
+- **Architecture (`/architecture/`)** — Interactive 6-stage RF-to-AR explorer with Recruiter, Developer, and Senior Engineer lenses, plus my full 2018 Technical Dossier.
+- **Engineering (`/engineering/`)** — Four case studies, pre-rendered Manim mathematical animations, PixelFX-inspired `dAISy` dual-channel LED diagnostic simulator, and honest 2018-vs-today code diffs.
+- **History (`/history/`)** — Interactive 425-commit cadence across `master`, `rpi`, and `workshop`, plus how this project led into my current Cyclebyte platforms (*Conspectus* & *Spectavi*).
+- **About Me (`/about/`), Hire Me (`/hire/`), & Privacy (`/privacy/`)**.
 
 ## Commands
 
 ```bash
-npm run dev     # Start local Next.js development server
-npm test        # Run 2018 math parity, !AIVDM codec, and security leak tests
-npm run build   # Export static HTML/CSS/JS site to ./out
-npm run lint    # Run ESLint checks
+npm test                     # Run 2018 math parity, !AIVDM codec, and security leak tests
+npm run lint                 # Verify zero ESLint errors/warnings
+npm run build                # Export static HTML/CSS/JS site to ./out
+node scripts/serve-out.mjs   # Serve production static ./out locally on http://localhost:3000
 ```
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for Azure Static Web Apps deployment instructions.

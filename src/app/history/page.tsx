@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { CommitTimelineExplorer } from '@/components/CommitTimelineExplorer';
 
 export const metadata: Metadata = {
-  title: 'Development History — 425 Commits & Multi-Year Lineage',
+  title: 'Development History — 425 Commits & Lineage',
   description:
-    'Interactive historical record of ba5eem/logreader across master, rpi, and workshop (April 16, 2018 – January 12, 2019), timestamp forensics, and its evolution into Cyclebyte.',
+    'Interactive historical record of my logreader (AIS-to-AR) codebase across master, rpi, and workshop (Apr 2018 – Jan 2019), and how it led into Cyclebyte.',
 };
 
 export default function HistoryPage() {
@@ -16,9 +16,9 @@ export default function HistoryPage() {
         <div className="container">
           <h1>425 commits across harbor, bench, and Raspberry Pi.</h1>
           <p className="lead">
-            A verified chronological record of <code className="mono">ba5eem/logreader</code> across
-            three Git branches—documenting both its active 2018–2019 R&amp;D window and the
-            multi-year spatial systems lineage it sparked.
+            The verified commit history of my original <code className="mono">ba5eem/logreader</code>{' '}
+            repository across three branches—and the multi-year spatial systems work that grew out
+            of it.
           </p>
         </div>
       </header>
@@ -35,8 +35,8 @@ export default function HistoryPage() {
             <div>
               <h2>Branch forensics &amp; timestamp transparency.</h2>
               <p>
-                Inspecting the full unshallowed object graph reveals three distinct branches and a
-                real-world Git learning curve worth documenting transparently.
+                Looking back at the full unshallowed Git graph shows three branches and an honest
+                early-career Git learning curve.
               </p>
             </div>
 
@@ -48,7 +48,7 @@ export default function HistoryPage() {
                       <th>Branch</th>
                       <th>Head SHA</th>
                       <th>Latest Commit</th>
-                      <th>Engineering Purpose</th>
+                      <th>Purpose</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -77,14 +77,14 @@ export default function HistoryPage() {
               <div className="vellum-plate" style={{ marginTop: '1.5rem' }}>
                 <h3>Note on Git AuthorDate vs. CommitterDate</h3>
                 <p style={{ marginBottom: 0 }}>
-                  All timelines on this site use verified Git <code className="mono">CommitterDate</code>{' '}
+                  All timelines here use verified Git <code className="mono">CommitterDate</code>{' '}
                   timestamps (<code className="mono">2018-04-16</code> through{' '}
-                  <code className="mono">2019-01-12</code>). Forensic analysis shows 134 of the 425
-                  commits carry an <code className="mono">AuthorDate</code> differing from{' '}
+                  <code className="mono">2019-01-12</code>). 134 of the 425 commits have an{' '}
+                  <code className="mono">AuthorDate</code> differing from{' '}
                   <code className="mono">CommitterDate</code> by more than two days (including
-                  explicitly labeled <code className="mono">&quot;project backdate&quot;</code>{' '}
-                  commits in May 2018 and offline catch-up batches). Reporting{' '}
-                  <code className="mono">CommitterDate</code> keeps the historical record exact.
+                  early <code className="mono">&quot;project backdate&quot;</code> commits and
+                  offline catch-up batches). Reporting <code className="mono">CommitterDate</code>{' '}
+                  keeps the record accurate.
                 </p>
               </div>
             </div>
@@ -92,11 +92,11 @@ export default function HistoryPage() {
 
           {/* Multi-Year Lineage Forward */}
           <div style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '1px solid var(--hairline-vellum-strong)' }}>
-            <h2>How the ideas kept evolving after January 2019.</h2>
+            <h2>How my work kept evolving after January 2019.</h2>
             <p>
-              While commits inside <code className="mono">ba5eem/logreader</code> concluded in
-              January 2019, the core problem—turning live sensor telemetry and GPS geometry into
-              human situational awareness—continued across subsequent years and repositories:
+              While commits inside <code className="mono">ba5eem/logreader</code> wrapped up in
+              January 2019, the core engineering problem—turning live sensor telemetry and GPS
+              geometry into clear situational awareness—carried straight into what I build today:
             </p>
 
             <div className="spec-table-wrap" style={{ marginTop: '1.5rem' }}>
@@ -104,14 +104,14 @@ export default function HistoryPage() {
                 <thead>
                   <tr>
                     <th>Era</th>
-                    <th>Project / Repository</th>
+                    <th>My Project / Repository</th>
                     <th>Architectural Progression</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td className="mono">2018 – 2019</td>
-                    <td><strong>logreader / AISHUD</strong></td>
+                    <td><strong>AIS-to-AR (logreader)</strong></td>
                     <td>USB VHF AIS serial ingestion, Spherical Mercator AR offsets, 14-shard offline vessel lookup on Raspberry Pi Zero W.</td>
                   </tr>
                   <tr>
@@ -122,10 +122,10 @@ export default function HistoryPage() {
                   <tr>
                     <td className="mono">2020 – 2025</td>
                     <td><strong>Cloud, Kubernetes &amp; Systems Infrastructure</strong></td>
-                    <td>Transition into production cloud deployments (Azure Gov, Docker, Kubernetes PaaS, Node.js threadpool benchmarking, Postgres).</td>
+                    <td>Production cloud deployments (Azure Gov, Docker, Kubernetes PaaS, Node.js threadpool benchmarking, Postgres).</td>
                   </tr>
                   <tr>
-                    <td className="mono">Cyclebyte Era</td>
+                    <td className="mono">Cyclebyte</td>
                     <td><strong>Conspectus &amp; Spectavi</strong></td>
                     <td>Full-lifecycle containerized PostGIS + Fastify + MQTT/WebSocket common operating pictures (<code className="mono">Conspectus</code>) and TypeScript/PostGIS/ARKit spatial vessel &amp; building identification (<code className="mono">Spectavi</code>).</td>
                   </tr>
@@ -135,10 +135,10 @@ export default function HistoryPage() {
 
             <div className="btn-row" style={{ marginTop: '2.25rem' }}>
               <Link href="/about/" id="history-cta-about" className="btn-primary">
-                Meet the Engineer →
+                About Me →
               </Link>
               <Link href="/hire/" id="history-cta-hire" className="btn-secondary">
-                Engineering Fit &amp; Hiring
+                Hire Me
               </Link>
             </div>
           </div>

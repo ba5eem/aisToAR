@@ -10,14 +10,14 @@ export default function NotFound() {
         </p>
         <h1>No vessel or chart plate at this coordinate.</h1>
         <p className="lead">
-          The route you requested lies outside the exhibition&rsquo;s 3-mile visibility horizon.
+          The page you requested lies outside my 3-mile visibility horizon.
         </p>
         <div className="btn-row" style={{ marginTop: '2rem' }}>
           <Link href="/" id="notfound-home-btn" className="btn-primary">
-            Return to Pelorus Sightline →
+            Return to AIS-to-AR Simulator →
           </Link>
-          <Link href="/demo/" id="notfound-demo-btn" className="btn-secondary">
-            Open Interactive Demo
+          <Link href="/architecture/" id="notfound-arch-btn" className="btn-secondary">
+            Explore Architecture
           </Link>
         </div>
       </div>

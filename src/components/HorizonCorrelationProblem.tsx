@@ -108,7 +108,7 @@ export function HorizonCorrelationProblem() {
             aria-pressed={fused}
             onClick={() => setFused(true)}
           >
-            With Pelorus / AISHUD
+            With AIS-to-AR
           </button>
         </div>
       </div>
@@ -244,7 +244,7 @@ export function HorizonCorrelationProblem() {
                   </strong>{' '}
                   Notice you had to guess or mentally convert <code className="mono">21.2990°N</code>{' '}
                   relative to your own GPS coordinate. Switch to{' '}
-                  <strong>With Pelorus / AISHUD</strong> to see how{' '}
+                  <strong>With AIS-to-AR</strong> to see how my{' '}
                   <code className="mono">transformPointToAR()</code> eliminates that gap.
                 </p>
               ) : (
@@ -256,8 +256,8 @@ export function HorizonCorrelationProblem() {
                   <span className="mono">{pickedShip.speedKt} kt</span> at{' '}
                   <span className="mono">{pickedShip.rangeMi} mi</span>). In heavy harbor traffic,
                   confusing an anchored ship or buoy (<code className="mono">993692030</code>) with
-                  an 11.8-knot inbound vessel is the exact hazard{' '}
-                  <code className="mono">logreader</code> was built to solve.
+                  an 11.8-knot inbound vessel is the exact problem I built{' '}
+                  <code className="mono">logreader</code> to solve.
                 </p>
               )}
             </div>

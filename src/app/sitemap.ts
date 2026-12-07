@@ -2,12 +2,11 @@ import type { MetadataRoute } from 'next';
 
 export const dynamic = 'force-static';
 
-const BASE = 'https://pelorus.cyclebyte.dev';
+const BASE = 'https://ais-to-ar.cyclebyte.dev';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     '/',
-    '/story/',
     '/demo/',
     '/architecture/',
     '/engineering/',

@@ -1,11 +1,11 @@
 import React from 'react';
 
-interface PelorusLogoProps {
+interface BrandLogoProps {
   size?: number;
   showWordmark?: boolean;
 }
 
-export function PelorusLogo({ size = 30, showWordmark = true }: PelorusLogoProps) {
+export function PelorusLogo({ size = 30, showWordmark = true }: BrandLogoProps) {
   return (
     <span
       style={{
@@ -55,12 +55,12 @@ export function PelorusLogo({ size = 30, showWordmark = true }: PelorusLogoProps
           <span
             style={{
               fontWeight: 700,
-              fontSize: '0.94rem',
-              letterSpacing: '0.09em',
+              fontSize: '0.95rem',
+              letterSpacing: '0.07em',
               color: 'var(--text-on-dark)',
             }}
           >
-            PELORUS
+            AIS-to-AR
           </span>
           <span
             style={{
