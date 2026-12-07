@@ -92,6 +92,15 @@ export default function HirePage() {
                 GitHub (@ba5eem) ↗
               </a>
               <a
+                href="https://www.linkedin.com/in/bmissaghi/"
+                id="hire-cta-linkedin"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                LinkedIn ↗
+              </a>
+              <a
                 href="https://conspectus.cyclebyte.dev"
                 id="hire-cta-conspectus"
                 target="_blank"

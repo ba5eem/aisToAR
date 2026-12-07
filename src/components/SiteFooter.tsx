@@ -49,6 +49,16 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
+                  href="https://www.linkedin.com/in/bmissaghi/"
+                  id="footer-link-linkedin"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn (/in/bmissaghi) ↗
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://conspectus.cyclebyte.dev"
                   id="footer-link-conspectus"
                   target="_blank"
