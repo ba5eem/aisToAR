@@ -169,8 +169,8 @@
 
 .arStage {
   position: relative;
-  height: 365px;
-  background: linear-gradient(180deg, #08131f 0%, #11273e 68%, #0a1929 68.5%, #050d16 100%);
+  height: 405px;
+  background: linear-gradient(180deg, #08131f 0%, #11273e 78%, #0a1929 78.5%, #050d16 100%);
   overflow: hidden;
   cursor: grab;
   user-select: none;
@@ -194,7 +194,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 68.5%;
+  top: 78.5%;
   bottom: 0;
   pointer-events: none;
   opacity: 0.42;
@@ -209,9 +209,9 @@
   z-index: 4;
   display: flex;
   justify-content: space-between;
-  padding: 0.5rem 1.2rem;
+  padding: 0.45rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--text-muted-dark);
   background: rgba(6, 12, 19, 0.55);
   border-bottom: 1px dashed rgba(237, 234, 226, 0.14);
@@ -221,7 +221,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 68%;
+  top: 78%;
   height: 1px;
   background-color: rgba(75, 156, 211, 0.55);
   pointer-events: none;
@@ -238,7 +238,7 @@
 
 .arShipHull {
   position: absolute;
-  top: 68%;
+  top: 78%;
   transform: translate(-50%, -72%);
   pointer-events: none;
   z-index: 3;
@@ -248,16 +248,17 @@
   position: absolute;
   transform: translate(-50%, -50%);
   appearance: none;
-  background: rgba(6, 12, 19, 0.93);
+  background: rgba(6, 12, 19, 0.94);
   border: 1.5px solid;
   border-radius: 4px;
-  padding: 0.4rem 0.62rem;
+  padding: 0.28rem 0.52rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.1rem;
+  gap: 0.06rem;
   color: var(--text-on-dark);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
+  line-height: 1.22;
   cursor: pointer;
   white-space: nowrap;
   z-index: 5;

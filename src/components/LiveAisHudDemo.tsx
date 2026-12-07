@@ -458,10 +458,10 @@ export function LiveAisHudDemo() {
             <div className={styles.oceanWaves} />
 
             {inFovItems.map(({ item, rel }, laneIdx) => {
-              const lanes = [20, 39, 57, 29];
-              const leftPct = Math.max(14, Math.min(86, 50 + (rel / FOV_HALF) * 39));
+              const lanes = [17, 33, 49, 65];
+              const leftPct = Math.max(18, Math.min(82, 50 + (rel / FOV_HALF) * 38));
               const topPct = lanes[laneIdx % lanes.length];
-              const tetherHeightPct = Math.max(4, 68 - topPct);
+              const tetherHeightPct = Math.max(4, 78 - topPct);
               const color = TIER_COLORS[item.hudObj.distance] ?? '#4B9CD3';
               const isSelected = item.pkt.mmsi === activeItem.pkt.mmsi;
               const hullScale = item.hudObj.distanceInMiles < 0.8 ? 1.1 : item.hudObj.distanceInMiles < 1.8 ? 0.88 : 0.7;

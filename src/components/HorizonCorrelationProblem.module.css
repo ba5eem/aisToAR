@@ -207,7 +207,30 @@
   }
 
   .arCallout {
-    padding: 0.25rem 0.4rem;
+    padding: 0.25rem 0.42rem;
     font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .horizonWindow {
+    height: 315px;
+  }
+
+  .skyGradient {
+    height: 215px;
+  }
+
+  .shipBtn:nth-child(even) .arStalk {
+    height: 76px;
+  }
+
+  .shipBtn:nth-child(odd) .arStalk {
+    height: 16px;
+  }
+
+  .arCallout {
+    padding: 0.22rem 0.36rem;
+    font-size: 0.58rem;
   }
 }

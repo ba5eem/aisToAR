@@ -328,10 +328,15 @@ export function HeroPelorusScene() {
       if (!container) return;
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 460;
+      const isNarrow = w < 540;
+      camera.fov = isNarrow ? 54 : 42;
+      camera.position.z = isNarrow ? 7.4 : 5.4;
+      camera.position.y = isNarrow ? 4.3 : 3.6;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+    onResize();
     window.addEventListener('resize', onResize);
 
     let rafId = 0;
@@ -354,6 +359,8 @@ export function HeroPelorusScene() {
 
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 460;
+      const padX = w < 540 ? 34 : 52;
+      const minTopY = w < 540 ? 78 : 48;
       const shouldSyncLabels =
         nowMs - lastLabelSyncMs > 70 || Math.abs(fusionRef.current - lastSyncedFusion) >= 1;
       const nextLabels: Array<{ id: string; left: number; top: number; visible: boolean }> = [];
@@ -387,7 +394,7 @@ export function HeroPelorusScene() {
           projVec.project(camera);
           const sx = Math.round((projVec.x * 0.5 + 0.5) * w);
           const sy = Math.round((-projVec.y * 0.5 + 0.5) * h);
-          const inSafeBounds = sx > 52 && sx < w - 52 && sy > 38 && sy < h - 72;
+          const inSafeBounds = sx > padX && sx < w - padX && sy > minTopY && sy < h - 76;
           nextLabels.push({
             id: node.target.id,
             left: sx,
