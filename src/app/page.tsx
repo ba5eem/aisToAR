@@ -44,7 +44,7 @@ const EXPLORATION_CHAPTERS = [
 export default function HomePage() {
   return (
     <>
-      {/* ABOVE THE FOLD: 5-SECOND HOOK + LIVE INTERACTIVE AIS-TO-AR SIMULATOR */}
+      {/* ABOVE THE FOLD: 5-SECOND HOOK + 3D MERCATOR METER STAGE + FULL CONSOLE SIMULATOR */}
       <section className={`surface-dark ${styles.heroSection}`}>
         <div className="container">
           <div className={styles.heroHeader}>
@@ -74,7 +74,19 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* LIVE INTERACTIVE SIMULATOR IMMEDIATELY ABOVE THE FOLD */}
+          {/* 1. 3D MERCATOR METER STAGE IMMEDIATELY ABOVE THE FOLD */}
+          <div id="hero-3d-stage" className={styles.stageMount}>
+            <HeroPelorusScene />
+          </div>
+
+          {/* 2. FULL INTERACTIVE RECEIVER + IPHONE AR VIEWFINDER SIMULATOR */}
+          <div className={styles.consoleIntro}>
+            <h2>Interactive 162 MHz Receiver &amp; iPhone AR Console</h2>
+            <p>
+              Pan the camera bearing, spawn synthetic <code className="mono">!AIVDM</code> ships,
+              and toggle my 2018 <code className="mono">lib.js</code> math against Modern ENU.
+            </p>
+          </div>
           <div id="live-simulator" className={styles.simulatorMount}>
             <LiveAisHudDemo />
           </div>
@@ -128,7 +140,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3D HARBOR SIGHTLINE + MANIM MATHEMATICAL PROOF */}
+      {/* INTERACTIVE MATHEMATICAL PROOF */}
       <section className="surface-dark section-pad">
         <div className="container">
           <div className="editorial-split">
@@ -142,9 +154,9 @@ export default function HomePage() {
                 right-handed camera space.
               </p>
               <p>
-                Drag the <strong>Signal Fusion</strong> slider on the 3D scene below to scrub
-                between raw water-plane radio pulses and locked 3D AR beacons, or click any vessel
-                marker to inspect its projected meters.
+                Step through the four derivation stages on the right—or scrub the timeline slider—to
+                inspect the exact coordinate math verified in my July 2018 Mocha suite (
+                <code className="mono">test/test.js</code>).
               </p>
               <div className="btn-row" style={{ marginTop: '1.5rem' }}>
                 <AppLink href="/architecture/" id="home-cta-architecture" className="btn-primary">
@@ -159,16 +171,11 @@ export default function HomePage() {
             <div>
               <ManimFigure
                 id="home-manim-mercator"
-                videoSrc="/media/mercator-to-ar.mp4"
-                posterSrc="/media/mercator-to-ar-poster.png"
-                title="PRE-RENDERED MATHEMATICAL PROOF · _latLongToMerc() → transformPointToAR()"
-                caption="Curved Oahu coordinates (21.3081°N, -157.8090°W) projected via Spherical Mercator into ViroReact meter-space (Δx = +570.8m, z = -455.0m), negating Z so True North aligns with the AR camera's forward ray."
+                scene="mercator-to-ar"
+                title="INTERACTIVE MATHEMATICAL PROOF · _latLongToMerc() → transformPointToAR()"
+                caption="Curved Oahu coordinates (21.3081°N, -157.8090°W) projected via Spherical Mercator into ViroReact meter-space (Δx = +570.85m, z = -455.01m), negating Z so True North aligns with the AR camera's forward ray."
               />
             </div>
-          </div>
-
-          <div style={{ marginTop: '2.5rem' }}>
-            <HeroPelorusScene />
           </div>
         </div>
       </section>
