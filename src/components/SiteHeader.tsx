@@ -1,8 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { AppLink, useAppRouter } from '@/lib/router';
 import { PelorusLogo } from './PelorusLogo';
 import styles from './SiteHeader.module.css';
 
@@ -15,19 +12,18 @@ const PRIMARY_LINKS = [
 ];
 
 export function SiteHeader() {
-  const pathname = usePathname() || '/';
+  const { route } = useAppRouter();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (href: string) => {
-    const cleanPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
-    if (href === '/') return cleanPath === '/' || cleanPath === '/demo/';
-    return cleanPath === href;
+    if (href === '/') return route === '/' || route === '/demo/';
+    return route === href;
   };
 
   return (
     <header className={styles.header} id="site-header">
       <div className={`container ${styles.inner}`}>
-        <Link
+        <AppLink
           href="/"
           id="nav-brand-home"
           className={styles.brandLink}
@@ -35,25 +31,25 @@ export function SiteHeader() {
           onClick={() => setMenuOpen(false)}
         >
           <PelorusLogo size={28} />
-        </Link>
+        </AppLink>
 
         <nav className={styles.desktopNav} aria-label="Primary navigation">
           {PRIMARY_LINKS.map((item) => (
-            <Link
+            <AppLink
               key={item.href}
               href={item.href}
               id={`nav-link-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               className={`${styles.navLink} ${isActive(item.href) ? styles.active : ''}`}
             >
               {item.label}
-            </Link>
+            </AppLink>
           ))}
         </nav>
 
         <div className={styles.actions}>
-          <Link href="/hire/" id="nav-cta-hire" className={styles.hireCta}>
+          <AppLink href="/hire/" id="nav-cta-hire" className={styles.hireCta}>
             Hire Me →
-          </Link>
+          </AppLink>
 
           <button
             type="button"
@@ -85,24 +81,24 @@ export function SiteHeader() {
             <ul className={styles.mobileList}>
               {PRIMARY_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <AppLink
                     href={item.href}
                     id={`mobile-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                     onClick={() => setMenuOpen(false)}
                   >
                     {item.label}
-                  </Link>
+                  </AppLink>
                 </li>
               ))}
               <li>
-                <Link href="/hire/" id="mobile-nav-hire" onClick={() => setMenuOpen(false)}>
+                <AppLink href="/hire/" id="mobile-nav-hire" onClick={() => setMenuOpen(false)}>
                   Hire Me
-                </Link>
+                </AppLink>
               </li>
               <li>
-                <Link href="/privacy/" id="mobile-nav-privacy" onClick={() => setMenuOpen(false)}>
+                <AppLink href="/privacy/" id="mobile-nav-privacy" onClick={() => setMenuOpen(false)}>
                   Privacy &amp; Zero-Tracking Policy
-                </Link>
+                </AppLink>
               </li>
             </ul>
           </div>

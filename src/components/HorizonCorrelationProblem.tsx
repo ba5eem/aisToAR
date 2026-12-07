@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './HorizonCorrelationProblem.module.css';
 
 interface HorizonShip {
@@ -8,6 +6,8 @@ interface HorizonShip {
   screenX: number; // % across horizon
   bearingDeg: number;
   mmsi: string;
+  latLonText: string;
+  rawHdgText: string;
   name: string;
   rangeMi: number;
   speedKt: number;
@@ -15,6 +15,8 @@ interface HorizonShip {
   status: string;
   tierColor: string;
   tierName: string;
+  arMeters: string;
+  shardLabel: string;
 }
 
 const HORIZON_SHIPS: HorizonShip[] = [
@@ -23,6 +25,8 @@ const HORIZON_SHIPS: HorizonShip[] = [
     screenX: 16,
     bearingDeg: 128,
     mmsi: '368120450',
+    latLonText: '21.2820° -157.8929°',
+    rawHdgText: '062°',
     name: 'CATAMARAN HOKU',
     rangeMi: 1.85,
     speedKt: 9.2,
@@ -30,12 +34,16 @@ const HORIZON_SHIPS: HorizonShip[] = [
     status: 'Under way sailing',
     tierColor: '#C99A49',
     tierName: 'distanceMid',
+    arMeters: 'x: -1614m, z: +2425m',
+    shardLabel: 'data/368.js (US)',
   },
   {
     id: 'h2',
     screenX: 37,
     bearingDeg: 144,
     mmsi: '993692030',
+    latLonText: '21.3007° -157.8802°',
+    rawHdgText: '511',
     name: 'HNL HARBOR BUOY',
     rangeMi: 0.26,
     speedKt: 0.0,
@@ -43,12 +51,16 @@ const HORIZON_SHIPS: HorizonShip[] = [
     status: 'Aid to Navigation',
     tierColor: '#2EC47A',
     tierName: 'distanceNear',
+    arMeters: 'x: -200m, z: +345m',
+    shardLabel: 'data/mmsi_db.js (Aid)',
   },
   {
     id: 'h3',
     screenX: 58,
     bearingDeg: 161,
     mmsi: '367400210',
+    latLonText: '21.2990° -157.8738°',
+    rawHdgText: '338°',
     name: 'TUG MALAMA',
     rangeMi: 0.48,
     speedKt: 11.8,
@@ -56,12 +68,16 @@ const HORIZON_SHIPS: HorizonShip[] = [
     status: 'Inbound channel transit',
     tierColor: '#E05A3A',
     tierName: 'distanceNear',
+    arMeters: 'x: +512m, z: +534m',
+    shardLabel: 'data/367.js (US)',
   },
   {
     id: 'h4',
     screenX: 81,
     bearingDeg: 179,
     mmsi: '538009112',
+    latLonText: '21.2713° -157.8599°',
+    rawHdgText: '270°',
     name: 'PACIFIC HORIZON',
     rangeMi: 2.55,
     speedKt: 0.1,
@@ -69,12 +85,25 @@ const HORIZON_SHIPS: HorizonShip[] = [
     status: 'At anchor',
     tierColor: '#4B9CD3',
     tierName: 'distanceFar',
+    arMeters: 'x: +2058m, z: +3617m',
+    shardLabel: 'data/538.js (MH)',
   },
 ];
+
+// Unsorted order on the below-deck AIS receiver console
+const TABLE_ORDER = ['h4', 'h3', 'h2', 'h1'];
 
 export function HorizonCorrelationProblem() {
   const [fused, setFused] = useState<boolean>(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
+  const [waveTick, setWaveTick] = useState<number>(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setWaveTick((prev) => (prev + 1) % 360);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const pickedShip = HORIZON_SHIPS.find((s) => s.id === pickedId);
 
@@ -86,7 +115,7 @@ export function HorizonCorrelationProblem() {
             Bridge-Wing Correlation Experiment — Mamala Bay Sector (120°–190°)
           </strong>
           <p className={styles.barPrompt}>
-            Task: Identify which silhouette on the horizon is inbound toward the channel at{' '}
+            Task: Click the silhouette on the horizon that is inbound toward the channel at{' '}
             <strong className="mono">11.8 knots</strong> within 0.5 miles.
           </p>
         </div>
@@ -123,15 +152,21 @@ export function HorizonCorrelationProblem() {
         </div>
 
         <div className={styles.skyGradient}>
-          {HORIZON_SHIPS.map((ship) => {
+          {HORIZON_SHIPS.map((ship, idx) => {
             const isSelected = pickedId === ship.id;
+            const driftPct =
+              ship.speedKt > 1
+                ? Math.sin(((waveTick + idx * 45) / 60) * Math.PI * 2) * (ship.speedKt * 0.14)
+                : 0;
+            const liveX = ship.screenX + driftPct;
+
             return (
               <button
                 key={ship.id}
                 type="button"
                 id={`horizon-hull-${ship.id}`}
                 className={`${styles.shipBtn} ${isSelected ? styles.shipSelected : ''}`}
-                style={{ left: `${ship.screenX}%` }}
+                style={{ left: `${liveX.toFixed(2)}%` }}
                 onClick={() => setPickedId(ship.id)}
                 aria-label={
                   fused
@@ -141,7 +176,10 @@ export function HorizonCorrelationProblem() {
               >
                 {fused && (
                   <div className={styles.arCallout} style={{ borderColor: ship.tierColor }}>
-                    <span className={styles.arName}>{ship.name}</span>
+                    <span className={styles.arName}>
+                      {isSelected ? '◉ ' : ''}
+                      {ship.name}
+                    </span>
                     <span className="mono" style={{ color: ship.tierColor }}>
                       {ship.rangeMi} mi · {ship.speedKt} kt
                     </span>
@@ -157,7 +195,6 @@ export function HorizonCorrelationProblem() {
                   />
                 )}
 
-                {/* Crisp SVG Ship Silhouette */}
                 <svg
                   width="58"
                   height="26"
@@ -168,15 +205,19 @@ export function HorizonCorrelationProblem() {
                 >
                   <path
                     d="M4 19L10 24H48L54 18H39V11H27V7H23V11H16V19H4Z"
-                    fill={fused ? '#EDEAE2' : '#6A7B8C'}
-                    fillOpacity={fused ? 0.92 : 0.65}
+                    fill={fused || isSelected ? '#EDEAE2' : '#6A7B8C'}
+                    fillOpacity={fused || isSelected ? 0.94 : 0.7}
                   />
-                  {fused && (
+                  {(fused || isSelected) && (
                     <circle cx="29" cy="17" r="4" stroke={ship.tierColor} strokeWidth="2" />
                   )}
                 </svg>
 
-                {!fused && <span className={`mono ${styles.unknownLabel}`}>Contact ?</span>}
+                {!fused && (
+                  <span className={`mono ${styles.unknownLabel}`}>
+                    {isSelected ? `◉ Bearing ${ship.bearingDeg}°` : 'Contact ?'}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -190,7 +231,7 @@ export function HorizonCorrelationProblem() {
           <div className={styles.splitGrid}>
             <div>
               <div className={`mono ${styles.tableCaption}`}>
-                BELOW-DECK AIS RECEIVER TABLE (UNSORTED BY VISUAL BEARING)
+                BELOW-DECK AIS RECEIVER TABLE (UNSORTED — CLICK A HULL OR ROW)
               </div>
               <table className={styles.rawTable}>
                 <thead>
@@ -202,30 +243,23 @@ export function HorizonCorrelationProblem() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td className="mono">538009112</td>
-                    <td className="mono">21.2713° -157.8599°</td>
-                    <td className="mono">0.1 kt</td>
-                    <td className="mono">270°</td>
-                  </tr>
-                  <tr>
-                    <td className="mono">367400210</td>
-                    <td className="mono">21.2990° -157.8738°</td>
-                    <td className="mono">11.8 kt</td>
-                    <td className="mono">338°</td>
-                  </tr>
-                  <tr>
-                    <td className="mono">993692030</td>
-                    <td className="mono">21.3007° -157.8802°</td>
-                    <td className="mono">0.0 kt</td>
-                    <td className="mono">511</td>
-                  </tr>
-                  <tr>
-                    <td className="mono">368120450</td>
-                    <td className="mono">21.2820° -157.8929°</td>
-                    <td className="mono">9.2 kt</td>
-                    <td className="mono">062°</td>
-                  </tr>
+                  {TABLE_ORDER.map((id) => {
+                    const s = HORIZON_SHIPS.find((x) => x.id === id)!;
+                    const selected = pickedId === s.id;
+                    return (
+                      <tr
+                        key={s.id}
+                        id={`horizon-row-${s.id}`}
+                        className={`${styles.tableRowBtn} ${selected ? styles.tableRowSelected : ''}`}
+                        onClick={() => setPickedId(s.id)}
+                      >
+                        <td className="mono">{s.mmsi}</td>
+                        <td className="mono">{s.latLonText}</td>
+                        <td className="mono">{s.speedKt.toFixed(1)} kt</td>
+                        <td className="mono">{s.rawHdgText}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -243,9 +277,9 @@ export function HorizonCorrelationProblem() {
                     Correct — that is {pickedShip.name} (MMSI {pickedShip.mmsi}).
                   </strong>{' '}
                   Notice you had to guess or mentally convert <code className="mono">21.2990°N</code>{' '}
-                  relative to your own GPS coordinate. Switch to{' '}
-                  <strong>With AIS-to-AR</strong> to see how my{' '}
-                  <code className="mono">transformPointToAR()</code> eliminates that gap.
+                  relative to your own GPS coordinate. Click <strong>With AIS-to-AR</strong> above
+                  to see how my <code className="mono">transformPointToAR()</code> eliminates that
+                  gap.
                 </p>
               ) : (
                 <p>
@@ -273,6 +307,19 @@ export function HorizonCorrelationProblem() {
               <code className="mono">transformPointToAR()</code> pins each telemetry card directly
               onto its visual bearing.
             </p>
+            <div className={`mono ${styles.fusedDetailBar}`}>
+              {pickedShip ? (
+                <span>
+                  SELECTED TARGET: <strong>{pickedShip.name}</strong> (MMSI {pickedShip.mmsi}) ·{' '}
+                  {pickedShip.shardLabel} · AR({pickedShip.arMeters}) · {pickedShip.tierName}
+                </span>
+              ) : (
+                <span>
+                  Click any labeled ship above to inspect its resolved ITU shard and projected AR
+                  meters.
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>

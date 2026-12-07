@@ -38,11 +38,24 @@
 }
 
 .barCol {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 0.35rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.barCol:hover,
+.barColSelected {
+  background-color: rgba(19, 35, 52, 0.65);
+  border-color: var(--hairline-dark-strong);
 }
 
 .barCount {
@@ -65,6 +78,7 @@
 .barFill {
   width: 100%;
   border-radius: 2px;
+  transition: height 220ms ease;
 }
 
 .barMonth {
@@ -80,6 +94,16 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
+}
+
+.monthStatus {
+  margin-top: 1rem;
+  padding: 0.6rem 0.9rem;
+  background: #060c13;
+  border: 1px solid var(--hairline-dark);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--text-on-dark);
 }
 
 .milestoneSplit {
@@ -150,7 +174,9 @@
 
 .inspectorTop {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 0.5rem;
   font-size: 0.76rem;
   color: var(--text-muted-dark);
   margin-bottom: 0.75rem;

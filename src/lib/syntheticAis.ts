@@ -443,13 +443,13 @@ export function buildSyntheticFleet(station: ObserverStation, elapsedSeconds: nu
 
   return definitions.map((def, idx) => {
     const rad = (def.cog * Math.PI) / 180;
-    // Gentle cyclic progression over 180s loop so vessels stay inside harbor sector
-    const phase = (elapsedSeconds % 180) - 90;
-    const metersMoved = def.sog * 0.514444 * phase * 0.45;
-    const moveLat = metersMoved * Math.cos(rad) / 6378137 * (180 / Math.PI);
+    // Smooth continuous harmonic transit around each vessel's harbor station
+    const phase = Math.sin(((elapsedSeconds + idx * 17) / 48) * Math.PI * 2) * 58;
+    const metersMoved = def.sog * 0.514444 * phase;
+    const moveLat = ((metersMoved * Math.cos(rad)) / 6378137) * (180 / Math.PI);
     const moveLon =
-      (metersMoved * Math.sin(rad)) /
-      (6378137 * Math.cos((station.lat * Math.PI) / 180)) *
+      ((metersMoved * Math.sin(rad)) /
+        (6378137 * Math.cos((station.lat * Math.PI) / 180))) *
       (180 / Math.PI);
 
     const lat = Number((station.lat + def.dLat + moveLat).toFixed(6));
@@ -466,7 +466,7 @@ export function buildSyntheticFleet(station: ObserverStation, elapsedSeconds: nu
       channel: def.channel,
     });
 
-    const deterministicTs = 1542758400000 + elapsedSeconds * 1000 - idx * 400;
+    const deterministicTs = Math.round(1542758400000 + elapsedSeconds * 1000 - idx * 400);
     const decoded = decodeAivdmSentence(nmea, deterministicTs);
     return decoded.packet!;
   });

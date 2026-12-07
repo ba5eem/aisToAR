@@ -1,13 +1,6 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { CommitTimelineExplorer } from '@/components/CommitTimelineExplorer';
-
-export const metadata: Metadata = {
-  title: 'Development History — 425 Commits & Lineage',
-  description:
-    'Interactive historical record of my logreader (AIS-to-AR) codebase across master, rpi, and workshop (Apr 2018 – Jan 2019), and how it led into Cyclebyte.',
-};
 
 export default function HistoryPage() {
   return (
@@ -134,12 +127,12 @@ export default function HistoryPage() {
             </div>
 
             <div className="btn-row" style={{ marginTop: '2.25rem' }}>
-              <Link href="/about/" id="history-cta-about" className="btn-primary">
+              <AppLink href="/about/" id="history-cta-about" className="btn-primary">
                 About Me →
-              </Link>
-              <Link href="/hire/" id="history-cta-hire" className="btn-secondary">
+              </AppLink>
+              <AppLink href="/hire/" id="history-cta-hire" className="btn-secondary">
                 Hire Me
-              </Link>
+              </AppLink>
             </div>
           </div>
         </div>

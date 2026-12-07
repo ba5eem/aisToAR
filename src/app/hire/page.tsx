@@ -1,11 +1,4 @@
 import React from 'react';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Hire Me — Systems, Cloud & Full-Stack Software Engineer',
-  description:
-    'Looking for an engineer who ships across hardware telemetry, cloud infrastructure, DevOps, and full-stack product? Here is what my work proves and how to reach me.',
-};
 
 export default function HirePage() {
   return (

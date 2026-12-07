@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--signal-daisy);
@@ -33,9 +33,21 @@
   background-color: var(--signal-brass);
 }
 
+@keyframes pulseBeacon {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 3px rgba(46, 196, 122, 0.28);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 6px rgba(46, 196, 122, 0.08);
+  }
+}
+
 .liveDotPulse {
   background-color: var(--signal-daisy);
-  box-shadow: 0 0 0 3px rgba(46, 196, 122, 0.22);
+  animation: pulseBeacon 1.2s ease-in-out infinite;
 }
 
 .feedbackText {
@@ -69,7 +81,7 @@
   color: var(--text-on-dark);
   border: 1px solid var(--hairline-dark-strong);
   border-radius: var(--radius-sm);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.86rem;
   cursor: pointer;
 }
@@ -112,7 +124,7 @@
 
 .miniBtnActive {
   border-color: var(--signal-brass);
-  background: rgba(201, 154, 73, 0.16);
+  background: rgba(201, 154, 73, 0.2);
   color: #ffffff;
 }
 
@@ -126,11 +138,15 @@
   padding: 0.38rem 0.72rem;
   border-radius: 3px;
   cursor: pointer;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, transform 120ms ease;
 }
 
 .injectBtn:hover {
   background: var(--signal-vermilion-hover);
+}
+
+.injectBtn:active {
+  transform: scale(0.98);
 }
 
 .dualViewports {
@@ -154,7 +170,7 @@
 .arStage {
   position: relative;
   height: 365px;
-  background: linear-gradient(180deg, #08131f 0%, #11273e 62%, #0a1929 62.5%, #06101a 100%);
+  background: linear-gradient(180deg, #08131f 0%, #11273e 68%, #0a1929 68.5%, #050d16 100%);
   overflow: hidden;
   cursor: grab;
   user-select: none;
@@ -165,23 +181,67 @@
   cursor: grabbing;
 }
 
+@keyframes seaDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 120px 0;
+  }
+}
+
+.oceanWaves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68.5%;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: radial-gradient(ellipse 26px 3px at 18px 10px, rgba(75, 156, 211, 0.36) 0%, transparent 70%),
+    radial-gradient(ellipse 34px 3px at 78px 28px, rgba(237, 234, 226, 0.18) 0%, transparent 72%);
+  background-size: 120px 44px;
+  animation: seaDrift 6s linear infinite;
+}
+
 .compassTape {
+  position: relative;
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 1.2rem;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--text-muted-dark);
-  border-bottom: 1px dashed rgba(237, 234, 226, 0.12);
+  background: rgba(6, 12, 19, 0.55);
+  border-bottom: 1px dashed rgba(237, 234, 226, 0.14);
 }
 
 .horizonLine {
   position: absolute;
   left: 0;
   right: 0;
-  top: 62%;
+  top: 68%;
   height: 1px;
-  background-color: rgba(75, 156, 211, 0.45);
+  background-color: rgba(75, 156, 211, 0.55);
+  pointer-events: none;
+}
+
+.arTether {
+  position: absolute;
+  width: 1.5px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.65;
+  z-index: 2;
+}
+
+.arShipHull {
+  position: absolute;
+  top: 68%;
+  transform: translate(-50%, -72%);
+  pointer-events: none;
+  z-index: 3;
 }
 
 .arMarker {
@@ -191,23 +251,24 @@
   background: rgba(6, 12, 19, 0.93);
   border: 1.5px solid;
   border-radius: 4px;
-  padding: 0.42rem 0.64rem;
+  padding: 0.4rem 0.62rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.12rem;
+  gap: 0.1rem;
   color: var(--text-on-dark);
   font-size: 0.72rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 140ms ease, left 220ms linear;
+  z-index: 5;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .arMarker:hover,
 .arMarkerSelected {
   transform: translate(-50%, -54%) scale(1.06);
-  z-index: 6;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+  z-index: 8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.68);
 }
 
 .arTitle {
@@ -223,16 +284,17 @@
 .emptyFovHint {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 46%;
   transform: translate(-50%, -50%);
   text-align: center;
   padding: 0.9rem 1.2rem;
-  background: rgba(8, 16, 24, 0.9);
-  border: 1px solid var(--hairline-dark);
+  background: rgba(8, 16, 24, 0.92);
+  border: 1px solid var(--hairline-dark-strong);
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-muted-dark);
   max-width: 320px;
+  z-index: 6;
 }
 
 .radarSvg {

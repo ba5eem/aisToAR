@@ -1,18 +1,11 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { ManimFigure } from '@/components/ManimFigure';
 import { DaisyHardwareSim } from '@/components/DaisyHardwareSim';
 import { RichText } from '@/components/RichText';
 import { EVOLUTION_COMPARISONS } from '@/data/historicalArchive';
 import { MID_SHARD_STATS, TOTAL_MMSI_DB_RECORDS } from '@/lib/pelorusEngine';
 import styles from './engineering.module.css';
-
-export const metadata: Metadata = {
-  title: 'Engineering Challenges & How I Evolved',
-  description:
-    'Four technical case studies from my AIS-to-AR (logreader) codebase—6-bit !AIVDM unpacking, 64,119-ship sharding on a Pi Zero W, outdoor AR scaling, and honest 2018-vs-today diffs.',
-};
 
 export default function EngineeringPage() {
   return (
@@ -257,12 +250,12 @@ export default function EngineeringPage() {
             </ul>
 
             <div className="btn-row" style={{ marginTop: '1.75rem' }}>
-              <Link href="/" id="eng-cta-demo" className="btn-primary">
+              <AppLink href="/" id="eng-cta-demo" className="btn-primary">
                 Compare 2018 vs. ENU Math in the Simulator →
-              </Link>
-              <Link href="/about/" id="eng-cta-about" className="btn-secondary">
+              </AppLink>
+              <AppLink href="/about/" id="eng-cta-about" className="btn-secondary">
                 About Me
-              </Link>
+              </AppLink>
             </div>
           </div>
         </div>

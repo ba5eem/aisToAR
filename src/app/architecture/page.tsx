@@ -1,14 +1,7 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { ArchitectureExplorer } from '@/components/ArchitectureExplorer';
 import { ManimFigure } from '@/components/ManimFigure';
-
-export const metadata: Metadata = {
-  title: 'Architecture & Technical Dossier',
-  description:
-    'Interactive six-stage architecture explorer with Recruiter, Developer, and Senior Engineer lenses, plus the technical dossier for my AIS-to-AR (logreader) codebase.',
-};
 
 export default function ArchitecturePage() {
   return (
@@ -189,12 +182,12 @@ export default function ArchitecturePage() {
           </div>
 
           <div className="btn-row" style={{ marginTop: '2.75rem' }}>
-            <Link href="/engineering/" id="arch-next-engineering" className="btn-primary">
+            <AppLink href="/engineering/" id="arch-next-engineering" className="btn-primary">
               Read My 4 Engineering Case Studies →
-            </Link>
-            <Link href="/" id="arch-next-demo" className="btn-secondary">
+            </AppLink>
+            <AppLink href="/" id="arch-next-demo" className="btn-secondary">
               Back to Live Simulator
-            </Link>
+            </AppLink>
           </div>
         </div>
       </section>

@@ -46,6 +46,10 @@
   --max-width: 1240px;
   --measure-prose: 68ch;
   --header-height: 68px;
+
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 *,
@@ -57,7 +61,7 @@
 html {
   background-color: var(--ink-abyss);
   color: var(--text-on-dark);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.65;
   scroll-behavior: smooth;
   scrollbar-color: hsl(210, 26%, 28%) var(--ink-abyss);
@@ -68,13 +72,6 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
 

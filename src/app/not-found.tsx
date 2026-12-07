@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 
 export default function NotFound() {
   return (
@@ -13,12 +13,12 @@ export default function NotFound() {
           The page you requested lies outside my 3-mile visibility horizon.
         </p>
         <div className="btn-row" style={{ marginTop: '2rem' }}>
-          <Link href="/" id="notfound-home-btn" className="btn-primary">
+          <AppLink href="/" id="notfound-home-btn" className="btn-primary">
             Return to AIS-to-AR Simulator →
-          </Link>
-          <Link href="/architecture/" id="notfound-arch-btn" className="btn-secondary">
+          </AppLink>
+          <AppLink href="/architecture/" id="notfound-arch-btn" className="btn-secondary">
             Explore Architecture
-          </Link>
+          </AppLink>
         </div>
       </div>
     </section>

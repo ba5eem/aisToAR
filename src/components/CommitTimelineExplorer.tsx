@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { COMMIT_MILESTONES, MONTHLY_COMMITS } from '@/data/historicalArchive';
 import { RichText } from './RichText';
@@ -8,6 +6,7 @@ import styles from './CommitTimelineExplorer.module.css';
 export function CommitTimelineExplorer() {
   const [activeSha, setActiveSha] = useState<string>(COMMIT_MILESTONES[0].sha);
   const [branchFilter, setBranchFilter] = useState<'all' | 'master' | 'rpi'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<string>('2018-05');
 
   const filteredMilestones =
     branchFilter === 'all'
@@ -18,6 +17,17 @@ export function CommitTimelineExplorer() {
     filteredMilestones.find((m) => m.sha === activeSha) ?? filteredMilestones[0];
 
   const maxMonthly = Math.max(...MONTHLY_COMMITS.map((m) => m.count));
+  const activeMonthObj =
+    MONTHLY_COMMITS.find((m) => m.month === selectedMonth) ?? MONTHLY_COMMITS[1];
+
+  const handleSelectMonth = (monthKey: string) => {
+    setSelectedMonth(monthKey);
+    const matchingCommit = COMMIT_MILESTONES.find((c) => c.date.startsWith(monthKey));
+    if (matchingCommit) {
+      setBranchFilter('all');
+      setActiveSha(matchingCommit.sha);
+    }
+  };
 
   return (
     <div className={styles.wrapper}>
@@ -30,8 +40,8 @@ export function CommitTimelineExplorer() {
             </strong>
             <p className={styles.histoSub}>
               Grouped by Git <code className="mono">CommitterDate</code> (April 16, 2018 – January
-              12, 2019). Peak R&amp;D velocity occurred in May 2018 (136 commits) during live serial
-              hardware and AR Mercator integration.
+              12, 2019). Click any month bar below to inspect that phase, or filter commits by
+              branch.
             </p>
           </div>
 
@@ -66,27 +76,43 @@ export function CommitTimelineExplorer() {
           </div>
         </div>
 
-        <div className={styles.barsGrid} role="list" aria-label="Monthly commit counts">
+        <div className={styles.barsGrid} role="group" aria-label="Monthly commit counts">
           {MONTHLY_COMMITS.map((m) => {
             const pct = Math.max(10, Math.round((m.count / maxMonthly) * 100));
+            const isSelected = m.month === activeMonthObj.month;
             return (
-              <div key={m.month} className={styles.barCol} role="listitem">
+              <button
+                key={m.month}
+                type="button"
+                id={`hist-month-btn-${m.month}`}
+                className={`${styles.barCol} ${isSelected ? styles.barColSelected : ''}`}
+                aria-pressed={isSelected}
+                onClick={() => handleSelectMonth(m.month)}
+              >
                 <span className={`mono ${styles.barCount}`}>{m.count}</span>
                 <div className={styles.barTrack}>
                   <div
                     className={styles.barFill}
                     style={{
                       height: `${pct}%`,
-                      backgroundColor:
-                        m.count > 60 ? 'var(--signal-vermilion)' : 'var(--signal-pelagic)',
+                      backgroundColor: isSelected
+                        ? 'var(--signal-daisy)'
+                        : m.count > 60
+                        ? 'var(--signal-vermilion)'
+                        : 'var(--signal-pelagic)',
                     }}
                   />
                 </div>
                 <span className={`mono ${styles.barMonth}`}>{m.label}</span>
                 <span className={styles.barPhase}>{m.phase}</span>
-              </div>
+              </button>
             );
           })}
+        </div>
+
+        <div className={`mono ${styles.monthStatus}`}>
+          SELECTED WINDOW: <strong>{activeMonthObj.label}</strong> · {activeMonthObj.count} commits ·
+          Focus: {activeMonthObj.phase}
         </div>
       </div>
 
@@ -127,7 +153,9 @@ export function CommitTimelineExplorer() {
           </div>
 
           <h3 className={styles.inspectorHeading}>{active.title}</h3>
-          <p className={styles.inspectorBody}><RichText text={active.summary} /></p>
+          <p className={styles.inspectorBody}>
+            <RichText text={active.summary} />
+          </p>
 
           <div className={styles.filesBlock}>
             <span className={`mono ${styles.filesLabel}`}>ARTIFACTS TOUCHED:</span>
@@ -142,7 +170,9 @@ export function CommitTimelineExplorer() {
 
           <div className={styles.lessonBox}>
             <strong>Engineering Takeaway</strong>
-            <p><RichText text={active.engineeringLesson} /></p>
+            <p>
+              <RichText text={active.engineeringLesson} />
+            </p>
           </div>
         </div>
       </div>

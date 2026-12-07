@@ -1,11 +1,4 @@
 import React from 'react';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Privacy & Data Policy',
-  description:
-    'AIS-to-AR by Cyclebyte collects zero personal data, uses zero cookies or analytics, and runs 100% synthetic maritime telemetry in your browser.',
-};
 
 export default function PrivacyPage() {
   return (

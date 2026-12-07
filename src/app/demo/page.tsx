@@ -1,13 +1,6 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { LiveAisHudDemo } from '@/components/LiveAisHudDemo';
-
-export const metadata: Metadata = {
-  title: 'Interactive AIS-to-AR Simulator',
-  description:
-    'Live browser simulation running a faithful TypeScript port of my 2018 logreader Spherical Mercator, Haversine, and MMSI-sharding functions over synthetic !AIVDM packets.',
-};
 
 export default function DemoPage() {
   return (
@@ -52,12 +45,12 @@ export default function DemoPage() {
                 real-time synthetic ITU-R M.1371 encoders.
               </p>
               <div className="btn-row" style={{ marginTop: '1.5rem' }}>
-                <Link href="/architecture/" id="demo-cta-architecture" className="btn-primary">
+                <AppLink href="/architecture/" id="demo-cta-architecture" className="btn-primary">
                   Examine System Architecture →
-                </Link>
-                <Link href="/engineering/" id="demo-cta-engineering" className="btn-secondary">
+                </AppLink>
+                <AppLink href="/engineering/" id="demo-cta-engineering" className="btn-secondary">
                   Read My Case Studies
-                </Link>
+                </AppLink>
               </div>
             </div>
           </div>

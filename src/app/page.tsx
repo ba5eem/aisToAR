@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { LiveAisHudDemo } from '@/components/LiveAisHudDemo';
 import { HorizonCorrelationProblem } from '@/components/HorizonCorrelationProblem';
 import { HeroPelorusScene } from '@/components/HeroPelorusScene';
@@ -67,12 +67,9 @@ export default function HomePage() {
                 <span className="mono">3. iPhone AR HUD</span>
               </div>
               <div className="btn-row">
-                <Link href="/architecture/" id="hero-cta-architecture" className="btn-secondary">
+                <AppLink href="/architecture/" id="hero-cta-architecture" className="btn-secondary">
                   How It Works →
-                </Link>
-                <Link href="/hire/" id="hero-cta-hire" className="btn-primary">
-                  Hire Me
-                </Link>
+                </AppLink>
               </div>
             </div>
           </div>
@@ -150,12 +147,12 @@ export default function HomePage() {
                 marker to inspect its projected meters.
               </p>
               <div className="btn-row" style={{ marginTop: '1.5rem' }}>
-                <Link href="/architecture/" id="home-cta-architecture" className="btn-primary">
+                <AppLink href="/architecture/" id="home-cta-architecture" className="btn-primary">
                   Explore Inside the Machine →
-                </Link>
-                <Link href="/engineering/" id="home-cta-engineering" className="btn-secondary">
+                </AppLink>
+                <AppLink href="/engineering/" id="home-cta-engineering" className="btn-secondary">
                   Read My 4 Case Studies
-                </Link>
+                </AppLink>
               </div>
             </div>
 
@@ -190,7 +187,7 @@ export default function HomePage() {
 
           <div className={styles.chapterLedger}>
             {EXPLORATION_CHAPTERS.map((ch) => (
-              <Link
+              <AppLink
                 key={ch.href}
                 href={ch.href}
                 id={`home-chapter-${ch.num}`}
@@ -207,7 +204,7 @@ export default function HomePage() {
                     →
                   </span>
                 </div>
-              </Link>
+              </AppLink>
             ))}
           </div>
         </div>

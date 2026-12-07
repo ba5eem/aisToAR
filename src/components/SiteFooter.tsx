@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { AppLink } from '@/lib/router';
 import { PelorusLogo } from './PelorusLogo';
 import styles from './SiteFooter.module.css';
 
@@ -24,19 +24,19 @@ export function SiteFooter() {
           <div>
             <h3 className={styles.colTitle}>Explore AIS-to-AR</h3>
             <ul className={styles.linkList}>
-              <li><Link href="/" id="footer-link-home">Live Simulator</Link></li>
-              <li><Link href="/architecture/" id="footer-link-architecture">Architecture &amp; Technical Dossier</Link></li>
-              <li><Link href="/engineering/" id="footer-link-engineering">Engineering &amp; Evolution</Link></li>
-              <li><Link href="/history/" id="footer-link-history">425-Commit History</Link></li>
+              <li><AppLink href="/" id="footer-link-home">Live Simulator</AppLink></li>
+              <li><AppLink href="/architecture/" id="footer-link-architecture">Architecture &amp; Technical Dossier</AppLink></li>
+              <li><AppLink href="/engineering/" id="footer-link-engineering">Engineering &amp; Evolution</AppLink></li>
+              <li><AppLink href="/history/" id="footer-link-history">425-Commit History</AppLink></li>
             </ul>
           </div>
 
           <div>
             <h3 className={styles.colTitle}>Me &amp; Cyclebyte</h3>
             <ul className={styles.linkList}>
-              <li><Link href="/about/" id="footer-link-about">About Me</Link></li>
-              <li><Link href="/hire/" id="footer-link-hire">Hire Me</Link></li>
-              <li><Link href="/privacy/" id="footer-link-privacy">Privacy (Zero Tracking)</Link></li>
+              <li><AppLink href="/about/" id="footer-link-about">About Me</AppLink></li>
+              <li><AppLink href="/hire/" id="footer-link-hire">Hire Me</AppLink></li>
+              <li><AppLink href="/privacy/" id="footer-link-privacy">Privacy (Zero Tracking)</AppLink></li>
               <li>
                 <a
                   href="https://github.com/ba5eem"

@@ -1,12 +1,5 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
-
-export const metadata: Metadata = {
-  title: 'About Me — Baseem Missaghi (Cyclebyte)',
-  description:
-    'I build software across embedded telemetry, cloud infrastructure, DevOps automation, and spatial interfaces—starting with AIS-to-AR (logreader) and continuing under Cyclebyte.',
-};
+import { AppLink } from '@/lib/router';
 
 export default function AboutPage() {
   return (
@@ -135,7 +128,7 @@ export default function AboutPage() {
                   This AI-Assisted Portfolio Revival
                 </strong>
                 <p style={{ margin: 0, fontSize: '0.92rem' }}>
-                  This Next.js static site, interactive browser simulator, Three.js 3D view, and
+                  This static web application, interactive browser simulator, Three.js 3D view, and
                   pre-rendered Manim mathematical animations were built with AI assistance to bring
                   my legacy hardware project into a browser—leaving my original{' '}
                   <code className="mono">ba5eem/logreader</code> repository completely untouched.
@@ -144,9 +137,9 @@ export default function AboutPage() {
             </div>
 
             <div className="btn-row" style={{ marginTop: '2rem' }}>
-              <Link href="/hire/" id="about-cta-hire" className="btn-primary">
+              <AppLink href="/hire/" id="about-cta-hire" className="btn-primary">
                 Work With Me →
-              </Link>
+              </AppLink>
               <a
                 href="https://github.com/ba5eem"
                 id="about-cta-github"

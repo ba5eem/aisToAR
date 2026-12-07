@@ -27,7 +27,7 @@
 
 .horizonWindow {
   position: relative;
-  height: 270px;
+  height: 275px;
   background: linear-gradient(180deg, #091522 0%, #11263b 74%, #0a1826 74.5%, #07111b 100%);
   overflow: hidden;
   border-bottom: 1px solid var(--hairline-dark);
@@ -37,7 +37,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0.55rem 1.5rem;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-subtle-dark);
   border-bottom: 1px dashed rgba(237, 234, 226, 0.1);
@@ -48,15 +48,27 @@
   height: 170px;
 }
 
+@keyframes seaWaveScroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100px 0;
+  }
+}
+
 .seaSurface {
-  height: 70px;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(75, 156, 211, 0.06) 0px,
-    rgba(75, 156, 211, 0.06) 1px,
-    transparent 1px,
-    transparent 8px
-  );
+  height: 75px;
+  background-image: repeating-linear-gradient(
+      180deg,
+      rgba(75, 156, 211, 0.08) 0px,
+      rgba(75, 156, 211, 0.08) 1px,
+      transparent 1px,
+      transparent 8px
+    ),
+    radial-gradient(ellipse 28px 2.5px at 25px 14px, rgba(237, 234, 226, 0.18) 0%, transparent 70%);
+  background-size: 100% 100%, 100px 32px;
+  animation: seaWaveScroll 5.5s linear infinite;
 }
 
 .shipBtn {
@@ -71,10 +83,15 @@
   align-items: center;
   cursor: pointer;
   padding: 0.25rem;
+  transition: transform 140ms ease;
+}
+
+.shipBtn:hover {
+  transform: translateX(-50%) translateY(-2px);
 }
 
 .shipSelected .hullSvg {
-  filter: drop-shadow(0 0 6px rgba(224, 90, 58, 0.75));
+  filter: drop-shadow(0 0 8px rgba(224, 90, 58, 0.85));
 }
 
 .arCallout {
@@ -83,11 +100,16 @@
   align-items: flex-start;
   padding: 0.35rem 0.6rem;
   background: rgba(8, 16, 24, 0.94);
-  border: 1px solid;
+  border: 1.5px solid;
   border-radius: 4px;
   font-size: 0.7rem;
   white-space: nowrap;
   color: var(--text-on-dark);
+}
+
+.shipSelected .arCallout {
+  background: rgba(20, 38, 58, 0.98);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
 }
 
 .arName {
@@ -138,7 +160,7 @@
 
 .rawTable th,
 .rawTable td {
-  padding: 0.42rem 0.55rem;
+  padding: 0.44rem 0.55rem;
   border-bottom: 1px solid var(--hairline-dark);
   text-align: left;
 }
@@ -148,11 +170,35 @@
   font-weight: 600;
 }
 
+.tableRowBtn {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.tableRowBtn:hover {
+  background-color: rgba(75, 156, 211, 0.1);
+}
+
+.tableRowSelected {
+  background-color: rgba(224, 90, 58, 0.16);
+  color: var(--text-on-dark);
+}
+
 .feedbackBox p,
 .fusedSummary p {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.6;
+}
+
+.fusedDetailBar {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(17, 38, 59, 0.55);
+  border: 1px solid var(--hairline-dark-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--text-on-dark);
 }
 
 @media (max-width: 820px) {

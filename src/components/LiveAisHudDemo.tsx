@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildSyntheticFleet,
@@ -31,54 +29,59 @@ const SPAWN_PRESET_NAMES = [
   { mmsi: '538990404', label: 'KUKUI EXPRESS', sog: 14.2 },
 ];
 
+interface CustomSpawn {
+  mmsi: string;
+  customName: string;
+  baseLat: number;
+  baseLon: number;
+  sog: number;
+  cog: number;
+  channel: 'A' | 'B';
+  spawnSimSec: number;
+}
+
 export function LiveAisHudDemo() {
   const [stationId, setStationId] = useState<string>(OBSERVER_STATIONS[0].id);
   const station: ObserverStation =
     OBSERVER_STATIONS.find((s) => s.id === stationId) ?? OBSERVER_STATIONS[0];
 
   const [azimuth, setAzimuth] = useState<number>(OBSERVER_STATIONS[0].defaultAzimuth);
+  const [autoPan, setAutoPan] = useState<boolean>(false);
   const [engineMode, setEngineMode] = useState<'legacy-2018' | 'modern-enu'>('legacy-2018');
   const [enforceThreeMileCull, setEnforceThreeMileCull] = useState<boolean>(true);
+  const [fastTimeLapse, setFastTimeLapse] = useState<boolean>(true);
   const [running, setRunning] = useState<boolean>(true);
-  const [elapsedSec, setElapsedSec] = useState<number>(0);
-  const [customPackets, setCustomPackets] = useState<
-    Array<{ pkt: DecodedAisPacket; customName: string }>
-  >([]);
+  const [simSec, setSimSec] = useState<number>(0);
+  const [sweepDeg, setSweepDeg] = useState<number>(0);
+  const [customSpawns, setCustomSpawns] = useState<CustomSpawn[]>([]);
   const [selectedMmsi, setSelectedMmsi] = useState<string>('367400210');
   const [statusFeedback, setStatusFeedback] = useState<string>(
-    'Drag the AR horizon or pan the Azimuth slider · Click any vessel to inspect its live !AIVDM decode'
+    'Live VHF AIS stream active — drag the AR horizon, pan Azimuth, or click any ship to inspect its !AIVDM decode'
   );
 
-  // Drag-to-pan camera state directly on the AR Viewfinder
   const dragStartRef = useRef<{ x: number; startAzimuth: number } | null>(null);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mql.matches) {
-      queueMicrotask(() => setRunning(false));
-    }
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setRunning(false);
-    };
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
+  // Continuous 12.5 Hz simulation & radar sweep loop so motion is immediately visible in <1s
   useEffect(() => {
     if (!running) return;
+    const dtReal = 0.08; // 80ms frame step
     const timer = window.setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
-    }, 1000);
+      const timeScale = fastTimeLapse ? 12 : 1;
+      setSimSec((prev) => prev + dtReal * timeScale);
+      setSweepDeg((prev) => (prev + 6.4) % 360);
+      if (autoPan && !dragStartRef.current) {
+        setAzimuth((prev) => Number(((prev + 0.8) % 360).toFixed(0)));
+      }
+    }, 80);
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [running, fastTimeLapse, autoPan]);
 
   const handleStationChange = (nextId: string) => {
     setStationId(nextId);
     const st = OBSERVER_STATIONS.find((s) => s.id === nextId);
     if (st) {
       setAzimuth(st.defaultAzimuth);
-      setCustomPackets([]);
+      setCustomSpawns([]);
       setStatusFeedback(
         `Observer $GPRMC fix moved to ${st.label} (${st.lat.toFixed(4)}°N, ${st.lon.toFixed(4)}°W)`
       );
@@ -100,7 +103,19 @@ export function LiveAisHudDemo() {
       setStatusFeedback(
         next
           ? 'showDontShow(<3 mi) ON — distant vessels beyond 3 miles are hidden from the AR HUD'
-          : 'showDontShow(<3 mi) OFF — all received vessels including TRADEWIND CORAL (3.65 mi) are shown'
+          : 'showDontShow(<3 mi) OFF — all received vessels including TRADEWIND CORAL (>3 mi) are shown'
+      );
+      return next;
+    });
+  };
+
+  const handleToggleSpeed = () => {
+    setFastTimeLapse((prev) => {
+      const next = !prev;
+      setStatusFeedback(
+        next
+          ? 'Harbor time-lapse set to 12× so vessel transit across bearings is clearly visible'
+          : 'Simulation set to 1× real-time harbor speed'
       );
       return next;
     });
@@ -110,60 +125,85 @@ export function LiveAisHudDemo() {
     setRunning((prev) => {
       const next = !prev;
       setStatusFeedback(
-        next ? 'Live 1 Hz VHF AIS broadcast stream resumed' : 'Simulation paused — inspect static frame values'
+        next ? 'Live VHF AIS broadcast stream resumed' : 'Simulation paused — inspect static frame values'
       );
       return next;
     });
   };
 
   const injectSyntheticVessel = () => {
-    const preset = SPAWN_PRESET_NAMES[customPackets.length % SPAWN_PRESET_NAMES.length];
-    const spreadDeg = ((customPackets.length % 3) - 1) * 14;
+    const preset = SPAWN_PRESET_NAMES[customSpawns.length % SPAWN_PRESET_NAMES.length];
+    const spreadDeg = ((customSpawns.length % 3) - 1) * 14;
     const targetBearing = (azimuth + spreadDeg + 360) % 360;
     const angleRad = (targetBearing * Math.PI) / 180;
-    const distDeg = 0.0075 + (customPackets.length % 3) * 0.0045;
-    const lat = Number((station.lat + Math.cos(angleRad) * distDeg).toFixed(6));
-    const lon = Number((station.lon + Math.sin(angleRad) * distDeg).toFixed(6));
-    const mmsi = `${preset.mmsi.slice(0, 7)}${String(10 + customPackets.length).slice(-2)}`;
-    const cog = Math.round((targetBearing + 95) % 360);
+    const distDeg = 0.008 + (customSpawns.length % 3) * 0.0045;
+    const baseLat = Number((station.lat + Math.cos(angleRad) * distDeg).toFixed(6));
+    const baseLon = Number((station.lon + Math.sin(angleRad) * distDeg).toFixed(6));
+    const mmsi = `${preset.mmsi.slice(0, 7)}${String(10 + customSpawns.length).slice(-2)}`;
+    const cog = Math.round((targetBearing + 92) % 360);
 
-    const nmea = encodeSyntheticType1Aivdm({
+    const nextSpawn: CustomSpawn = {
       mmsi,
-      lat,
-      lon,
+      customName: preset.label,
+      baseLat,
+      baseLon,
       sog: preset.sog,
       cog,
-      hdg: cog,
-      navStatusCode: 0,
-      channel: customPackets.length % 2 === 0 ? 'A' : 'B',
-    });
-    const decoded = decodeAivdmSentence(nmea, 1542758400000 + elapsedSec * 1000);
-    if (decoded.packet) {
-      setCustomPackets((prev) => [
-        { pkt: decoded.packet!, customName: preset.label },
-        ...prev.slice(0, 3),
-      ]);
-      setSelectedMmsi(mmsi);
-      setStatusFeedback(
-        `Injected live !AIVDM contact ${preset.label} (MMSI ${mmsi}) directly ahead at ${targetBearing}°`
-      );
-    }
+      channel: customSpawns.length % 2 === 0 ? 'A' : 'B',
+      spawnSimSec: simSec,
+    };
+
+    setCustomSpawns((prev) => [nextSpawn, ...prev.slice(0, 3)]);
+    setSelectedMmsi(mmsi);
+    setStatusFeedback(
+      `Injected live !AIVDM contact ${preset.label} (MMSI ${mmsi}) directly ahead at ${targetBearing}°`
+    );
   };
 
   const fleet = useMemo(() => {
-    const base = buildSyntheticFleet(station, elapsedSec).map((pkt) => ({
+    const customDecoded = customSpawns
+      .map((sp) => {
+        const dt = simSec - sp.spawnSimSec;
+        const phase = Math.sin((dt / 45) * Math.PI * 2) * 42;
+        const meters = sp.sog * 0.514444 * phase;
+        const rad = (sp.cog * Math.PI) / 180;
+        const dLat = ((meters * Math.cos(rad)) / 6378137) * (180 / Math.PI);
+        const dLon =
+          ((meters * Math.sin(rad)) / (6378137 * Math.cos((station.lat * Math.PI) / 180))) *
+          (180 / Math.PI);
+        const lat = Number((sp.baseLat + dLat).toFixed(6));
+        const lon = Number((sp.baseLon + dLon).toFixed(6));
+        const nmea = encodeSyntheticType1Aivdm({
+          mmsi: sp.mmsi,
+          lat,
+          lon,
+          sog: sp.sog,
+          cog: sp.cog,
+          hdg: sp.cog,
+          navStatusCode: 0,
+          channel: sp.channel,
+        });
+        const res = decodeAivdmSentence(nmea, Math.round(1542758400000 + simSec * 1000));
+        if (!res.packet) return null;
+        return { pkt: res.packet, customName: sp.customName as string | undefined };
+      })
+      .filter((x): x is { pkt: DecodedAisPacket; customName: string | undefined } => x !== null);
+
+    const base = buildSyntheticFleet(station, simSec).map((pkt) => ({
       pkt,
       customName: undefined as string | undefined,
     }));
-    return [...customPackets, ...base];
-  }, [station, elapsedSec, customPackets]);
+    return [...customDecoded, ...base];
+  }, [station, simSec, customSpawns]);
+
+  const packetCount = Math.floor(simSec * 2.5) + fleet.length;
 
   const projectedItems = useMemo(() => {
     return fleet.map(({ pkt, customName }, idx) => {
       const hudObj: LegacyAisHudObject = makeAisObj(
         { lat: station.lat, lon: station.lon },
         pkt,
-        elapsedSec * fleet.length + idx,
+        Math.floor(simSec) * fleet.length + idx,
         engineMode
       );
       if (customName) {
@@ -173,7 +213,7 @@ export function LiveAisHudDemo() {
       const shardInfo = resolveMmsiShard(pkt.mmsi);
       return { pkt, hudObj, bearingDeg, shardInfo };
     });
-  }, [fleet, station, elapsedSec, engineMode]);
+  }, [fleet, station, simSec, engineMode]);
 
   const visibleItems = enforceThreeMileCull
     ? projectedItems.filter((item) => item.hudObj.show)
@@ -182,7 +222,6 @@ export function LiveAisHudDemo() {
   const activeItem =
     projectedItems.find((i) => i.pkt.mmsi === selectedMmsi) ?? projectedItems[0];
 
-  // Camera horizontal FOV = 96 degrees (-48 to +48 around current azimuth)
   const FOV_HALF = 48;
   const relativeAngle = (targetBearing: number, camAzimuth: number) => {
     let diff = ((targetBearing - camAzimuth + 540) % 360) - 180;
@@ -190,17 +229,21 @@ export function LiveAisHudDemo() {
     return diff;
   };
 
-  // Drag handlers on AR camera horizon
   const onArPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
+    setAutoPan(false);
     dragStartRef.current = { x: e.clientX, startAzimuth: azimuth };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer events in automated tests
+    }
   };
 
   const onArPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragStartRef.current) return;
     const dx = e.clientX - dragStartRef.current.x;
-    const nextAz = (Math.round(dragStartRef.current.startAzimuth - dx * 0.35) % 360 + 360) % 360;
+    const nextAz = ((Math.round(dragStartRef.current.startAzimuth - dx * 0.35) % 360) + 360) % 360;
     setAzimuth(nextAz);
   };
 
@@ -225,7 +268,9 @@ export function LiveAisHudDemo() {
             className={`${styles.liveDot} ${running ? styles.liveDotPulse : ''}`}
             aria-hidden="true"
           />
-          {running ? `LIVE 1 Hz · TICK #${elapsedSec}` : 'PAUSED'}
+          {running
+            ? `LIVE 162 MHz STREAM · ${fastTimeLapse ? '12×' : '1×'} · PKT #${packetCount}`
+            : 'PAUSED'}
         </span>
         <span className={styles.feedbackText}>{statusFeedback}</span>
       </div>
@@ -261,7 +306,14 @@ export function LiveAisHudDemo() {
             min={0}
             max={359}
             value={azimuth}
-            onChange={(e) => setAzimuth(Number(e.target.value))}
+            onInput={(e) => {
+              setAutoPan(false);
+              setAzimuth(Number((e.target as HTMLInputElement).value));
+            }}
+            onChange={(e) => {
+              setAutoPan(false);
+              setAzimuth(Number(e.target.value));
+            }}
             className={styles.azimuthSlider}
           />
           <div className={styles.quickBearings}>
@@ -276,9 +328,10 @@ export function LiveAisHudDemo() {
                 type="button"
                 id={`demo-bearing-btn-${b.deg}`}
                 className={`mono ${styles.miniBtn} ${
-                  Math.abs(azimuth - b.deg) <= 5 ? styles.miniBtnActive : ''
+                  !autoPan && Math.abs(azimuth - b.deg) <= 5 ? styles.miniBtnActive : ''
                 }`}
                 onClick={() => {
+                  setAutoPan(false);
                   setAzimuth(b.deg);
                   setStatusFeedback(`Camera locked to bearing ${b.lbl}`);
                 }}
@@ -286,6 +339,25 @@ export function LiveAisHudDemo() {
                 {b.lbl}
               </button>
             ))}
+            <button
+              type="button"
+              id="demo-autopan-btn"
+              className={`mono ${styles.miniBtn} ${autoPan ? styles.miniBtnActive : ''}`}
+              aria-pressed={autoPan}
+              onClick={() => {
+                setAutoPan((prev) => {
+                  const next = !prev;
+                  setStatusFeedback(
+                    next
+                      ? 'Auto-Pan 360° horizon sweep enabled'
+                      : 'Auto-Pan stopped — manual camera bearing control'
+                  );
+                  return next;
+                });
+              }}
+            >
+              {autoPan ? 'Auto-Pan: ON' : 'Auto-Pan'}
+            </button>
           </div>
         </div>
 
@@ -332,6 +404,15 @@ export function LiveAisHudDemo() {
             </button>
             <button
               type="button"
+              id="demo-toggle-speed"
+              className={`mono ${styles.miniBtn} ${fastTimeLapse ? styles.miniBtnActive : ''}`}
+              aria-pressed={fastTimeLapse}
+              onClick={handleToggleSpeed}
+            >
+              {fastTimeLapse ? '12× Speed' : '1× Real'}
+            </button>
+            <button
+              type="button"
               id="demo-toggle-clock"
               className={`mono ${styles.miniBtn}`}
               onClick={handleToggleClock}
@@ -357,6 +438,7 @@ export function LiveAisHudDemo() {
           </div>
 
           <div
+            id="demo-ar-stage"
             className={styles.arStage}
             onPointerDown={onArPointerDown}
             onPointerMove={onArPointerMove}
@@ -372,46 +454,83 @@ export function LiveAisHudDemo() {
               <span>{((azimuth + 35) % 360).toFixed(0)}°</span>
             </div>
 
-            {/* Subtle sea horizon & vessel silhouettes along horizon line */}
             <div className={styles.horizonLine} />
+            <div className={styles.oceanWaves} />
 
             {inFovItems.map(({ item, rel }, laneIdx) => {
-              const lanes = [23, 39, 55, 73];
-              const leftPct = Math.max(16, Math.min(84, 50 + (rel / FOV_HALF) * 38));
+              const lanes = [20, 39, 57, 29];
+              const leftPct = Math.max(14, Math.min(86, 50 + (rel / FOV_HALF) * 39));
               const topPct = lanes[laneIdx % lanes.length];
+              const tetherHeightPct = Math.max(4, 68 - topPct);
               const color = TIER_COLORS[item.hudObj.distance] ?? '#4B9CD3';
               const isSelected = item.pkt.mmsi === activeItem.pkt.mmsi;
+              const hullScale = item.hudObj.distanceInMiles < 0.8 ? 1.1 : item.hudObj.distanceInMiles < 1.8 ? 0.88 : 0.7;
 
               return (
-                <button
-                  key={item.pkt.mmsi}
-                  type="button"
-                  id={`demo-ar-marker-${item.pkt.mmsi}`}
-                  className={`${styles.arMarker} ${isSelected ? styles.arMarkerSelected : ''}`}
-                  style={{
-                    left: `${leftPct.toFixed(2)}%`,
-                    top: `${topPct}%`,
-                    borderColor: color,
-                  }}
-                  onClick={() => {
-                    setSelectedMmsi(item.pkt.mmsi);
-                    setStatusFeedback(
-                      `Locked onto ${item.hudObj.name} (${item.hudObj.distanceInMiles} mi · AR x=${item.hudObj.x}m, z=${item.hudObj.z}m)`
-                    );
-                  }}
-                >
-                  <span className={styles.arTitle}>
-                    {isSelected ? '◉ ' : ''}
-                    {item.hudObj.name}
-                  </span>
-                  <span className="mono" style={{ color }}>
-                    {item.hudObj.distanceInMiles} mi · scl:{item.hudObj.scl}
-                  </span>
-                  <span className={`mono ${styles.arMeta}`}>
-                    HDG {item.hudObj.hdg}{' '}
-                    {item.hudObj.speed !== undefined ? `· ${item.hudObj.speed} kt` : ''}
-                  </span>
-                </button>
+                <React.Fragment key={item.pkt.mmsi}>
+                  {/* Vertical AR stalk anchoring the floating HUD card down to the real hull on the water */}
+                  <div
+                    className={styles.arTether}
+                    style={{
+                      left: `${leftPct.toFixed(2)}%`,
+                      top: `${topPct}%`,
+                      height: `${tetherHeightPct}%`,
+                      backgroundColor: color,
+                    }}
+                  />
+
+                  {/* Moving ship silhouette on the water horizon */}
+                  <div
+                    className={styles.arShipHull}
+                    style={{
+                      left: `${leftPct.toFixed(2)}%`,
+                      transform: `translate(-50%, -72%) scale(${hullScale})`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <svg width="48" height="20" viewBox="0 0 48 20" fill="none">
+                      <path
+                        d="M3 14L8 18H40L45 13H32V8H22V5H19V8H13V14H3Z"
+                        fill={isSelected ? '#FFFFFF' : '#CBD5E1'}
+                        fillOpacity={isSelected ? 0.96 : 0.78}
+                      />
+                      <circle cx="24" cy="13" r="3" fill={color} />
+                    </svg>
+                  </div>
+
+                  <button
+                    type="button"
+                    id={`demo-ar-marker-${item.pkt.mmsi}`}
+                    className={`${styles.arMarker} ${isSelected ? styles.arMarkerSelected : ''}`}
+                    style={{
+                      left: `${leftPct.toFixed(2)}%`,
+                      top: `${topPct}%`,
+                      borderColor: color,
+                    }}
+                    onClick={() => {
+                      setSelectedMmsi(item.pkt.mmsi);
+                      setStatusFeedback(
+                        `Locked onto ${item.hudObj.name} (${item.hudObj.distanceInMiles} mi · AR x=${item.hudObj.x}m, z=${item.hudObj.z}m)`
+                      );
+                    }}
+                  >
+                    <span className={styles.arTitle}>
+                      {isSelected ? '◉ ' : ''}
+                      {item.hudObj.name}
+                    </span>
+                    <span className="mono" style={{ color }}>
+                      {item.hudObj.distanceInMiles} mi · scl:{item.hudObj.scl}
+                    </span>
+                    <span className={`mono ${styles.arMeta}`}>
+                      HDG {item.hudObj.hdg}{' '}
+                      {item.hudObj.speed !== undefined
+                        ? `· ${item.hudObj.speed} kt`
+                        : item.pkt.sog !== undefined
+                        ? `· (${item.pkt.sog} kt raw)`
+                        : ''}
+                    </span>
+                  </button>
+                </React.Fragment>
               );
             })}
 
@@ -454,27 +573,55 @@ export function LiveAisHudDemo() {
               return (
                 <path
                   d={`M 0 0 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
-                  fill="rgba(224, 90, 58, 0.11)"
-                  stroke="rgba(224, 90, 58, 0.38)"
+                  fill="rgba(224, 90, 58, 0.12)"
+                  stroke="rgba(224, 90, 58, 0.42)"
                   strokeWidth="1.2"
+                  pointerEvents="none"
                 />
               );
             })()}
 
-            {/* Axes */}
-            <line x1="-250" y1="0" x2="250" y2="0" stroke="rgba(237,234,226,0.12)" />
-            <line x1="0" y1="-250" x2="0" y2="250" stroke="rgba(237,234,226,0.12)" />
+            {/* Live Rotating VHF Receiver Sweep Sector */}
+            {running &&
+              (() => {
+                const r = 242;
+                const lead = ((sweepDeg - 90) * Math.PI) / 180;
+                const trail = ((sweepDeg - 28 - 90) * Math.PI) / 180;
+                const lx = (Math.cos(lead) * r).toFixed(2);
+                const ly = (Math.sin(lead) * r).toFixed(2);
+                const tx = (Math.cos(trail) * r).toFixed(2);
+                const ty = (Math.sin(trail) * r).toFixed(2);
+                return (
+                  <g pointerEvents="none">
+                    <path
+                      d={`M 0 0 L ${tx} ${ty} A ${r} ${r} 0 0 1 ${lx} ${ly} Z`}
+                      fill="rgba(46, 196, 122, 0.08)"
+                    />
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2={lx}
+                      y2={ly}
+                      stroke="#2EC47A"
+                      strokeOpacity="0.55"
+                      strokeWidth="1.2"
+                    />
+                  </g>
+                );
+              })()}
 
-            {/* 1 mi, 2 mi, 3 mi cutoff */}
-            <circle cx="0" cy="0" r="62" fill="none" stroke="#E05A3A" strokeOpacity="0.38" strokeDasharray="3 3" />
-            <circle cx="0" cy="0" r="124" fill="none" stroke="#C99A49" strokeOpacity="0.38" strokeDasharray="3 3" />
-            <circle cx="0" cy="0" r="186" fill="none" stroke="#4B9CD3" strokeOpacity="0.55" />
-            <text x="6" y="-191" fill="#4B9CD3" fontSize="10" fontFamily="monospace">
-              3.0 mi showDontShow() boundary
-            </text>
-
-            {/* Observer Origin */}
-            <circle cx="0" cy="0" r="5" fill="#2EC47A" />
+            {/* Axes & Range Boundaries */}
+            <g pointerEvents="none">
+              <line x1="-250" y1="0" x2="250" y2="0" stroke="rgba(237,234,226,0.12)" />
+              <line x1="0" y1="-250" x2="0" y2="250" stroke="rgba(237,234,226,0.12)" />
+              <circle cx="0" cy="0" r="62" fill="none" stroke="#E05A3A" strokeOpacity="0.38" strokeDasharray="3 3" />
+              <circle cx="0" cy="0" r="124" fill="none" stroke="#C99A49" strokeOpacity="0.38" strokeDasharray="3 3" />
+              <circle cx="0" cy="0" r="186" fill="none" stroke="#4B9CD3" strokeOpacity="0.55" />
+              <text x="6" y="-191" fill="#4B9CD3" fontSize="10" fontFamily="monospace">
+                3.0 mi showDontShow() boundary
+              </text>
+              <circle cx="0" cy="0" r="5" fill="#2EC47A" />
+            </g>
 
             {/* Projected Contacts */}
             {projectedItems.map((item, idx) => {
@@ -489,9 +636,20 @@ export function LiveAisHudDemo() {
               const placeLeft = idx % 2 === 1;
               const dy = idx % 3 === 0 ? -8 : idx % 3 === 1 ? 13 : 3;
 
+              const pulsePhase = ((simSec * 0.35 + idx * 0.22) % 1);
+              const pulseR = 6 + pulsePhase * 15;
+              const pulseOpacity = (1 - pulsePhase) * 0.55;
+
+              const cogRad = (((item.pkt.cog ?? 0) - 90) * Math.PI) / 180;
+              const vecLen = item.pkt.sog && item.pkt.sog > 0.5 ? Math.min(20, 7 + item.pkt.sog * 0.8) : 0;
+              const vx = (px + Math.cos(cogRad) * vecLen).toFixed(2);
+              const vy = (py + Math.sin(cogRad) * vecLen).toFixed(2);
+
               return (
                 <g
                   key={item.pkt.mmsi}
+                  id={`demo-radar-node-${item.pkt.mmsi}`}
+                  pointerEvents="bounding-box"
                   style={{ cursor: 'pointer', opacity: culled ? 0.28 : 1 }}
                   onClick={() => {
                     setSelectedMmsi(item.pkt.mmsi);
@@ -500,8 +658,33 @@ export function LiveAisHudDemo() {
                     );
                   }}
                 >
+                  <circle cx={px} cy={py} r="14" fill="transparent" />
+                  {running && !culled && (
+                    <circle
+                      cx={px}
+                      cy={py}
+                      r={pulseR.toFixed(1)}
+                      fill="none"
+                      stroke={color}
+                      strokeOpacity={pulseOpacity.toFixed(2)}
+                      strokeWidth="1"
+                      pointerEvents="none"
+                    />
+                  )}
+                  {vecLen > 0 && (
+                    <line
+                      x1={px}
+                      y1={py}
+                      x2={vx}
+                      y2={vy}
+                      stroke={color}
+                      strokeWidth="1.4"
+                      strokeOpacity="0.8"
+                      pointerEvents="none"
+                    />
+                  )}
                   {selected && (
-                    <>
+                    <g pointerEvents="none">
                       <line
                         x1="0"
                         y1="0"
@@ -510,10 +693,10 @@ export function LiveAisHudDemo() {
                         stroke={color}
                         strokeWidth="1"
                         strokeDasharray="3 3"
-                        strokeOpacity="0.65"
+                        strokeOpacity="0.7"
                       />
                       <circle cx={px} cy={py} r="12" fill="none" stroke="#EDEAE2" strokeWidth="1.5" />
-                    </>
+                    </g>
                   )}
                   <circle cx={px} cy={py} r="5.5" fill={color} />
                   <text
